@@ -1,3 +1,4 @@
+import { leaderboardEndpoint } from './endpoints.js';
 import { formatDuration } from './timer.js';
 
 export function mountLeaderboard({ results, status, onTotals }) {
@@ -6,7 +7,7 @@ export function mountLeaderboard({ results, status, onTotals }) {
   async function refresh() {
     const attempt = ++request;
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}api/leaderboard`, { signal: AbortSignal.timeout(8000) });
+      const response = await fetch(leaderboardEndpoint, { signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error('Ranking request failed.');
       const { entries, total, participants } = await response.json();
       if (!Array.isArray(entries) || typeof total !== 'string' || !/^\d+$/.test(total) ||

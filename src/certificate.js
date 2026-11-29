@@ -1,3 +1,4 @@
+import QRCode from 'qrcode';
 import { earnedMilestones, milestones } from './achievements.js';
 import { formatDuration } from './timer.js';
 
@@ -120,6 +121,28 @@ function recipientLines(context, name) {
   return best;
 }
 
+function drawQrCode(context, url) {
+  const { modules } = QRCode.create(url, { errorCorrectionLevel: 'M' });
+  const quietZone = 4;
+  const scale = Math.floor(176 / (modules.size + quietZone * 2));
+  const size = (modules.size + quietZone * 2) * scale;
+  const x = 1694 - size;
+  const y = 1175 - size;
+  context.fillStyle = '#fff';
+  context.fillRect(x, y, size, size);
+  context.fillStyle = '#211820';
+  for (let row = 0; row < modules.size; row++) {
+    for (let column = 0; column < modules.size; column++) {
+      if (modules.get(row, column)) {
+        context.fillRect(x + (column + quietZone) * scale, y + (row + quietZone) * scale, scale, scale);
+      }
+    }
+  }
+  context.textAlign = 'center';
+  context.font = `18px ${sans}`;
+  context.fillText('Scan to open the site', x + size / 2, y + size + 21);
+}
+
 export function drawCertificate({ name, receipt, url }) {
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
@@ -157,6 +180,7 @@ export function drawCertificate({ name, receipt, url }) {
   stamp(context);
   text(context, 'Every second counts. Unfortunately.', 1147, { size: 31, color: burgundy, weight: 'italic' });
   text(context, url, 1194, { size: 24, family: sans });
+  drawQrCode(context, url);
   return canvas;
 }
 

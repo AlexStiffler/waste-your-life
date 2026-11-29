@@ -1,8 +1,8 @@
 import { drawCertificate, download, toPdf, toPng } from './certificate.js';
 import { cleanName } from './receipt.js';
+import { certificateEndpoint } from './endpoints.js';
 
 const byId = (id) => document.getElementById(id);
-const endpoint = `${import.meta.env.BASE_URL}api/certificates`;
 
 export function setupClaim({ snapshot, refreshLeaderboard }) {
   const form = byId('certificate-form');
@@ -27,7 +27,7 @@ export function setupClaim({ snapshot, refreshLeaderboard }) {
     status.textContent = 'Saving your entry and preparing your certificate…';
     let saved = false;
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch(certificateEndpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pending),
         signal: AbortSignal.timeout(8000),
       });

@@ -3,6 +3,7 @@ import assets from 'virtual:site-assets';
 
 const base = '/waste-your-life/';
 const filename = 'certificates.json';
+const pagesOrigin = 'https://alexstiffler.github.io';
 const json = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 async function readBody(request) {
@@ -48,6 +49,31 @@ async function saveCertificate(request, bucket) {
   return json(503, { error: 'The certificate store is busy. Try again.' });
 }
 
+async function apiResponse(request, env, path) {
+  const origin = request.headers.get('Origin');
+  const allowed = origin === pagesOrigin;
+  let response;
+  try {
+    if (request.method === 'OPTIONS' && allowed) {
+      response = new Response(null, { status: 204 });
+      response.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      response.headers.set('Access-Control-Allow-Headers', 'Content-Type');
+    } else if (path === 'api/leaderboard' && request.method === 'GET') {
+      response = json(200, rankings((await readRecords(env.CERTIFICATES)).records));
+    } else if (path === 'api/certificates' && request.method === 'POST') {
+      response = await saveCertificate(request, env.CERTIFICATES);
+    } else {
+      response = json(405, { error: 'Method unavailable.' });
+    }
+  } catch (error) {
+    console.error('Certificate API request failed:', error.message);
+    response = json(500, { error: 'The site could not complete this request.' });
+  }
+  response.headers.set('Vary', 'Origin');
+  if (allowed) response.headers.set('Access-Control-Allow-Origin', pagesOrigin);
+  return response;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -57,13 +83,8 @@ export default {
     if (!url.pathname.startsWith(base)) return new Response('Page unavailable.', { status: 404 });
     const path = url.pathname.slice(base.length);
     try {
-      if (path === 'api/leaderboard') {
-        if (request.method !== 'GET') return json(405, { error: 'Method unavailable.' });
-        return json(200, rankings((await readRecords(env.CERTIFICATES)).records));
-      }
-      if (path === 'api/certificates') {
-        if (request.method !== 'POST') return json(405, { error: 'Method unavailable.' });
-        return await saveCertificate(request, env.CERTIFICATES);
+      if (path === 'api/leaderboard' || path === 'api/certificates') {
+        return apiResponse(request, env, path);
       }
       const asset = Object.hasOwn(assets, path || 'index.html') && assets[path || 'index.html'];
       if (!asset) return new Response('Page unavailable.', { status: 404 });

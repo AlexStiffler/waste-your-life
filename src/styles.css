@@ -53,11 +53,11 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
 .top-link { color: var(--muted); font-size: .79rem; }
 .top-link:hover { color: var(--accent); }
 
-.hero { grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); padding-block: clamp(28px, 5vh, 60px) 26px; }
-.intro { container-type: inline-size; }
+.hero { min-height: calc(100svh - 4.25rem); padding-block: 6rem 4rem; }
+.intro { width: min(100%, 54rem); }
 .intro h1 {
   font-weight: 700;
-  font-size: clamp(2.65rem, 13.2cqw, 5.2rem);
+  font-size: clamp(3rem, 9vw, 7rem);
   line-height: .94;
   letter-spacing: -.075em;
   color: var(--fg);
@@ -65,7 +65,7 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
 .intro h1 span, .leaderboard h2 span { color: var(--accent); }
 .intro h1 span { display: block; font-size: .83em; margin-top: .12em; }
 .hero-description { color: var(--quiet); font-size: 1rem; }
-.tagline { color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.32rem); letter-spacing: -.025em; }
+.tagline { max-width: 36rem; margin-inline: auto; color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.32rem); letter-spacing: -.025em; }
 .primary-button, .secondary-button {
   min-height: 47px;
   padding: .66rem .96rem;
@@ -94,20 +94,20 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
 #achievement-count { color: var(--accent); }
 .milestones li[data-earned='true'] strong { color: var(--accent); }
 
-.viewer {
-  height: clamp(400px, 35vw, 525px);
-  border: 1px solid var(--line);
-  background: radial-gradient(ellipse at 50% 20%, #192d21, #0b130e 76%);
-  box-shadow: 0 24px 64px #0008;
+.matrix-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #0a100d;
 }
-.viewer::after {
+.matrix-background::after {
   content: '';
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(transparent 0 3px, #0003 3px 4px),
-    radial-gradient(ellipse, transparent 35%, #030804a0 100%);
+  background: radial-gradient(ellipse at center, #0a100de8 0%, #0a100dbd 36%, #0a100d38 100%);
 }
+body { isolation: isolate; }
 .motion-control, .icon-button {
   display: inline-flex;
   align-items: center;
@@ -248,8 +248,6 @@ dialog button:not(.primary-button, .icon-button, .text-button):hover { border-co
 .milestones span { color: var(--muted); text-align: end; }
 
 @media (max-width: 760px) {
-  .hero { grid-template-columns: minmax(0, 1fr); padding-block: 33px 16px; }
-  .viewer { height: clamp(290px, 76vw, 430px); }
   .readouts { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 370px) {

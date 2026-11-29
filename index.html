@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://waste-your-life-matrix.alkalipig32.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0a100d">
   <meta name="color-scheme" content="dark">
@@ -24,6 +24,9 @@
   <meta name="twitter:image" content="https://alexstiffler.github.io/waste-your-life/social-preview.png">
 </head>
 <body>
+  <div class="matrix-background" aria-hidden="true">
+    <canvas id="matrix-rain" class="absolute inset-0 h-full w-full"></canvas>
+  </div>
   <header class="top-bar">
     <div class="shell flex min-h-17 items-center justify-between gap-3">
       <a class="wordmark inline-flex items-center gap-3" href="./" aria-label="Waste Your Life home">
@@ -37,7 +40,8 @@
     </div>
   </header>
   <main id="main">
-    <section class="shell hero grid items-center gap-8 lg:gap-12" aria-labelledby="title">
+    <section class="shell hero relative grid place-items-center text-center" aria-labelledby="title">
+      <button id="scene-motion" class="motion-control absolute right-0 top-4" type="button" hidden>Pause animation</button>
       <div class="intro min-w-0">
         <p class="hero-description mb-4">The Matrix is running.</p>
         <h1 id="title">Waste your life <span>in this Matrix.</span></h1>
@@ -46,16 +50,12 @@
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 16H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7M7 8h9m-9 4h4"/><circle cx="17" cy="15.5" r="3"/><path d="M15 18V22l2-1 2 1v-4"/></svg>
           Claim your certificate
         </button>
-        <button type="button" data-open="achievements" class="hero-achievements mt-5 w-full text-left" aria-describedby="achievement-next">
+        <button type="button" data-open="achievements" class="hero-achievements mx-auto mt-5 w-full text-left" aria-describedby="achievement-next">
           <span class="hero-achievements-heading">
             <span>Achievements</span><span id="achievement-count">0 / 10 unlocked</span>
           </span>
           <span id="achievement-next" class="achievement-next">Next: Mouse at 00:01:00</span>
         </button>
-      </div>
-      <div id="scene" class="viewer relative isolate min-w-0 overflow-hidden rounded-2xl">
-        <canvas id="matrix-rain" class="absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
-        <button id="scene-motion" class="motion-control absolute bottom-4 right-4 z-10" type="button" hidden>Pause animation</button>
       </div>
     </section>
 
