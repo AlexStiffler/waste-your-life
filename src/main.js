@@ -2,16 +2,13 @@ import messages from './data/messages.json';
 import { VisibleClock, calculateSalary, formatDuration, globalParts, toSeconds } from './timer.js';
 import { storageFor, browserIdentity, getJournal, validMilliseconds } from './storage.js';
 import { coordinate } from './coordination.js';
-import { configured, rpc } from './api.js';
-import { readGlobal, SessionSync } from './sync.js';
+import { setupClaim } from './claim.js';
 import { mountLeaderboard } from './leaderboard.js';
 
 const byId = (id) => document.getElementById(id);
 const local = storageFor(() => localStorage);
 const tab = storageFor(() => sessionStorage);
-const returning = new URLSearchParams(location.search).has('certificate');
-const restoring = performance.getEntriesByType('navigation')[0]?.type === 'reload' ||
-  (returning && tab.get('oauth') === true);
+const restoring = performance.getEntriesByType('navigation')[0]?.type === 'reload';
 const journal = getJournal(tab, restoring);
 const clock = new VisibleClock(journal.elapsed, validMilliseconds(local.get('lifetime')));
 let persistent = local.set('probe', 1);
@@ -20,16 +17,13 @@ let paused = false;
 let owns = false;
 let present = true;
 let identity;
-let syncLoad;
 let lastSavedSession = -1;
 let lastSavedLifetime = -1;
-let latestGlobal = readGlobal(local.get('global'), local.get('global')?.savedAt);
-let globalState = latestGlobal ? 'stale' : 'unavailable';
+let latestGlobal;
 let renderedSeconds = -1;
 let renderedQuip = '';
 let renderedNotice = '';
 let renderedWorld = '';
-let wasOnline = navigator.onLine;
 let ticker;
 let ownershipWaitStarted = Date.now();
 
@@ -46,19 +40,8 @@ function persist(force = false) {
   }
 }
 
-function updateGlobal(value, state) {
-  if (value && (!latestGlobal || value.savedAt >= latestGlobal.savedAt)) latestGlobal = value;
-  globalState = state;
-  renderWorld();
-}
-
 function renderWorld() {
-  const recent = latestGlobal && latestGlobal.savedAt <= Date.now() + 1000 &&
-    Date.now() - latestGlobal.savedAt < 180_000;
-  const confirmed = globalState === 'online' && wasOnline && recent;
-  const status = confirmed ? 'Last confirmed' : globalState === 'paused' ? 'Sync paused · stale' :
-    latestGlobal ? 'Last confirmed · stale' : configured ? 'Sync unavailable' : 'Local timing only';
-  const key = [latestGlobal?.total, latestGlobal?.active, status].join('/');
+  const key = latestGlobal?.total + '/' + latestGlobal?.participants;
   if (renderedWorld === key) return;
   renderedWorld = key;
   const parts = latestGlobal ? globalParts(latestGlobal.total) : ['—', '—', '—', '—'];
@@ -66,30 +49,21 @@ function renderWorld() {
   byId('world-timer').dataset.long = String(parts[0].length >= 4);
   byId('world-timer').dataset.veryLong = String(parts[0].length >= 10);
   byId('active').textContent = latestGlobal
-    ? `≈ ${latestGlobal.active.toLocaleString()} active session${latestGlobal.active === 1 ? '' : 's'}`
-    : 'Active count unavailable';
-  byId('sync-status').textContent = status;
-  byId('live-dot').dataset.live = String(Boolean(confirmed));
+    ? `${latestGlobal.participants.toLocaleString()} ranked browser${latestGlobal.participants === 1 ? '' : 's'}`
+    : 'Waiting for lifetime rankings';
 }
 
 function eligible() { return present && !paused && document.visibilityState === 'visible'; }
-
-const sync = configured ? new SessionSync({
-  journal, store: local, getSeconds: () => toSeconds(clock.session), getIdentity: () => identity ??= browserIdentity(local),
-  isActive: () => owns && eligible(), rpc, update: updateGlobal, persist: () => persist(true),
-}) : null;
 
 const coordinator = coordinate(local, (ownership) => {
   if (ownership) {
     owns = true;
     if (persistent) clock.lifetime = validMilliseconds(local.get('lifetime'));
     clock.start();
-    void sync?.sync({ urgent: true });
   } else {
     clock.stop();
     persist(true);
     owns = false;
-    void sync?.sync({ urgent: true, keepalive: true, allowHidden: true });
   }
   render();
 });
@@ -169,7 +143,6 @@ function tick() {
   if (coordinator.maySample() && eligible()) {
     clock.sample();
     persist();
-    void sync?.sync();
   }
   if (eligible()) coordinator.refresh();
   render();
@@ -190,20 +163,8 @@ function visibility() {
 document.addEventListener('visibilitychange', visibility);
 window.addEventListener('pagehide', () => { present = false; visibility(); persist(true); });
 window.addEventListener('pageshow', () => { present = true; visibility(); });
-window.addEventListener('offline', () => { wasOnline = false; renderWorld(); });
-window.addEventListener('online', () => {
-  wasOnline = true;
-  if (sync && sync.failures < 3) sync.next = 0;
-  void sync?.sync({ urgent: true });
-  renderWorld();
-});
 window.addEventListener('storage', (event) => {
   if (event.key === 'wyl:lifetime' && !owns) clock.lifetime = validMilliseconds(local.get('lifetime'));
-  if (event.key === 'wyl:global') {
-    const latest = local.get('global');
-    const value = readGlobal(latest, latest?.savedAt);
-    if (value && (!latestGlobal || value.savedAt > latestGlobal.savedAt)) updateGlobal(value, 'online');
-  }
   if (event.key === 'wyl:lifetime-reset') {
     if (owns) clock.sample();
     clock.lifetime = 0;
@@ -247,59 +208,22 @@ byId('clear-local').addEventListener('click', () => {
 });
 
 const refreshLeaderboard = mountLeaderboard({
-  section: byId('leaderboard'), results: byId('ranking-results'), status: byId('ranking-status'),
+  results: byId('ranking-results'), status: byId('ranking-status'),
+  onTotals: (data) => { latestGlobal = data; renderWorld(); },
 });
-
-async function claim() {
-  const dialog = byId('certificate');
-  if (!dialog.open) dialog.showModal();
-  if (!configured) {
-    byId('google').hidden = true;
-    byId('certificate-status').textContent = 'Personalised claims are unavailable while global tracking and Google sign-in are being set up.';
-    return;
-  }
-  if (!persistent && !returning) {
-    byId('google').hidden = true;
-    byId('certificate-status').textContent = 'Google sign-in needs browser storage. Your personal timer is still available.';
-    return;
-  }
-  try {
-    if (!syncLoad) {
-      byId('google').disabled = true;
-      syncLoad = import('./claim.js').then(({ setupClaim }) => setupClaim({
-        sync, journal, tab, persist: () => persist(true), eligible: () => owns && eligible(), returning, refreshLeaderboard,
-      })).catch((error) => { syncLoad = null; throw error; })
-        .finally(() => { byId('google').disabled = false; });
-    }
-    await syncLoad;
-  } catch {
-    byId('certificate-status').textContent = 'Google sign-in is temporarily unavailable. Try again later.';
-  }
-}
+setupClaim({
+  refreshLeaderboard,
+  snapshot: () => {
+    if (owns && eligible()) clock.sample();
+    return { browser: (identity ??= browserIdentity(local)).id, seconds: toSeconds(clock.lifetime) };
+  },
+});
 for (const button of document.querySelectorAll('[data-claim]')) {
-  button.addEventListener('click', () => void claim());
+  button.addEventListener('click', () => byId('certificate').showModal());
 }
 visibility();
-if (sync && !latestGlobal && !eligible()) void sync.readOnly();
-if (returning) void claim();
 
-// Load the renderer after the timer, controls and still image are available.
-function loadScene() {
-  const canvas = byId('hourglass-canvas');
-  const context = canvas.getContext('webgl2', {
-    alpha: true, antialias: true, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true,
-  });
-  if (!context || context.isContextLost()) return;
-  void import('./hourglass.js').then(({ mountHourglass }) => mountHourglass({
-    viewer: byId('scene'), canvas, context, controls: byId('scene-controls'),
-    motion: byId('scene-motion'), reset: byId('scene-reset'), label: byId('motion-label'), storage: local,
-  })).catch(() => { /* The still artwork remains available. */ });
-}
-
-function scheduleScene() {
-  if ('requestIdleCallback' in window) window.requestIdleCallback(loadScene, { timeout: 1800 });
-  else setTimeout(loadScene, 100);
-}
-
-if (document.readyState === 'complete') scheduleScene();
-else window.addEventListener('load', scheduleScene, { once: true });
+const rain = byId('matrix-rain');
+void import('./matrix-rain.js').then(({ mountMatrixRain }) => {
+  mountMatrixRain(rain, byId('scene-motion'));
+});

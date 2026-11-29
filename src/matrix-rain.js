@@ -1,0 +1,82 @@
+const glyphs = '01ABCDEFGHIJKLMNOPQRSTUVWXYZアイウエオカキクケコサシスセソタチツテト';
+const cell = 18;
+const frameInterval = 1000 / 24;
+
+export function mountMatrixRain(canvas, button) {
+  const context = canvas.getContext('2d');
+  if (!context) return;
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = reducedMotion.matches;
+  let streams = [];
+  let height = 0;
+  let frame = 0;
+  let lastPaint = 0;
+
+  function resetStream(stream, start) {
+    stream.head = start;
+    stream.speed = 0.2 + Math.random() * 0.55;
+    stream.characters = Array.from({ length: 9 + Math.floor(Math.random() * 18) },
+      () => glyphs[Math.floor(Math.random() * glyphs.length)]);
+    return stream;
+  }
+
+  function paint(advance = false) {
+    context.clearRect(0, 0, canvas.clientWidth, height);
+    for (const [column, stream] of streams.entries()) {
+      if (advance) stream.head += stream.speed;
+      if (stream.head - stream.characters.length > height / cell) {
+        resetStream(stream, -Math.random() * 12);
+      }
+      const x = column * cell + cell / 2;
+      const head = Math.floor(stream.head);
+      for (const [index, character] of stream.characters.entries()) {
+        const y = (head - index) * cell;
+        if (y < 0 || y > height) continue;
+        const opacity = 0.82 * (1 - index / stream.characters.length);
+        context.fillStyle = index === 0 ? '#bdffd0' : `rgba(50, 242, 104, ${opacity})`;
+        context.fillText(character, x, y);
+      }
+    }
+  }
+
+  function resize() {
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    const width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.font = '700 15px monospace';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    streams = Array.from({ length: Math.ceil(width / cell) },
+      () => resetStream({}, Math.random() * height / cell));
+    paint();
+  }
+
+  function animate(now) {
+    if (now - lastPaint >= frameInterval) {
+      lastPaint = now - (now - lastPaint) % frameInterval;
+      paint(true);
+    }
+    frame = requestAnimationFrame(animate);
+  }
+
+  function updateMotion() {
+    cancelAnimationFrame(frame);
+    button.textContent = paused ? 'Play animation' : 'Pause animation';
+    if (!paused && !document.hidden) {
+      lastPaint = performance.now();
+      frame = requestAnimationFrame(animate);
+    }
+  }
+
+  new ResizeObserver(resize).observe(canvas);
+  button.addEventListener('click', () => { paused = !paused; updateMotion(); });
+  reducedMotion.addEventListener('change', () => { paused = reducedMotion.matches; updateMotion(); });
+  document.addEventListener('visibilitychange', updateMotion);
+  resize();
+  button.hidden = false;
+  updateMotion();
+}

@@ -1,3 +1,6 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 const site = 'http://127.0.0.1:4173/waste-your-life/';
@@ -9,7 +12,7 @@ export default defineConfig({
   use: { baseURL: site, trace: 'retain-on-failure' },
   webServer: {
     command: 'npm run build -- --outDir dist-e2e && npm run preview -- --outDir dist-e2e --port 4173 --strictPort --bypass-lock',
-    env: { VITE_SUPABASE_URL: 'https://waste-test.supabase.co', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_e2e_only' },
+    env: { WYL_CERTIFICATE_FILE: join(mkdtempSync(join(tmpdir(), 'wyl-tests-')), 'certificates.json') },
     url: site,
     reuseExistingServer: false,
     timeout: 40_000,

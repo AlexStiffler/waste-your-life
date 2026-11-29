@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#0b0d0c">
+  <meta name="theme-color" content="#050905">
   <meta name="color-scheme" content="dark">
   <title>Waste Your Life — The World's Most Unproductive Website</title>
   <meta name="description" content="Join humanity in achieving absolutely nothing. Watch the world's collective wasted time grow and claim your personalised Certificate of Wasted Life.">
@@ -27,7 +27,7 @@
   <header class="top-bar">
     <div class="shell flex min-h-17 items-center justify-between gap-3">
       <a class="wordmark inline-flex items-center gap-3" href="./" aria-label="Waste Your Life home">
-        <span class="brand-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12M6 20h12M8 4v3c0 2 1 3 4 5-3 2-4 3-4 5v3m8-16v3c0 2-1 3-4 5 3 2 4 3 4 5v3M10 17h4"/></svg></span>
+        <span class="brand-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg></span>
         WASTE YOUR LIFE
       </a>
       <a class="top-link inline-flex min-h-11 items-center gap-2 font-mono" href="#leaderboard">
@@ -48,33 +48,22 @@
         </button>
       </div>
       <div id="scene" class="viewer relative isolate min-w-0 overflow-hidden rounded-2xl">
-        <img id="hourglass-still" class="viewer-art absolute inset-0 h-full w-full object-cover" src="%BASE_URL%hourglass-1200.webp"
-          srcset="%BASE_URL%hourglass-720.webp 720w, %BASE_URL%hourglass-1200.webp 1200w"
-          sizes="(max-width: 760px) 95vw, 660px" width="1200" height="800" fetchpriority="high" alt="A graphite hourglass with lime-green sand">
-        <canvas id="hourglass-canvas" class="absolute inset-0 h-full w-full" aria-label="Interactive 3D hourglass" aria-describedby="scene-hint" tabindex="0" hidden></canvas>
-        <div id="scene-controls" class="viewer-controls absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 px-3 py-3 sm:px-4" hidden>
-          <p id="scene-hint" class="font-mono">Drag or use arrow keys to rotate</p>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button id="scene-reset" class="motion-control" type="button" aria-label="Reset view" title="Reset view">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 .7 6m-.7-6V4m0 6h6"/></svg>
-            </button>
-
-          </div>
-        </div>
+        <canvas id="matrix-rain" class="absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
+        <button id="scene-motion" class="motion-control absolute bottom-4 right-4 z-10" type="button" hidden>Pause animation</button>
       </div>
     </section>
 
     <div class="shell readouts grid gap-3.5">
       <section class="world" aria-labelledby="world-label">
         <div class="world-inner">
-          <h2 id="world-label">Total time wasted by humanity</h2>
+          <h2 id="world-label">Total lifetime time on the board</h2>
           <div id="world-timer" class="world-timer" role="timer" aria-live="off" aria-labelledby="world-label">
             <span class="digit-group"><span id="days">—</span><small>d</small></span><span class="separator" aria-hidden="true">:</span>
             <span class="digit-group"><span id="hours">—</span><small>h</small></span><span class="separator" aria-hidden="true">:</span>
             <span class="digit-group"><span id="minutes">—</span><small>m</small></span><span class="separator" aria-hidden="true">:</span>
             <span class="digit-group"><span id="seconds">—</span><small>s</small></span>
           </div>
-          <div class="world-meta"><span id="live-dot" class="status-dot" aria-hidden="true"></span><span id="active">Active count unavailable</span><span class="meta-divider" aria-hidden="true">·</span><span id="sync-status">Sync unavailable</span></div>
+          <div class="world-meta"><span id="active">Waiting for lifetime rankings</span></div>
         </div>
       </section>
 
@@ -91,7 +80,7 @@
       <div class="mb-5 flex flex-wrap items-end justify-between gap-4 sm:mb-7">
         <div>
           <h2 id="leaderboard-title">Top 10<span>.</span></h2>
-          <p class="ranking-intro mt-2">The longest verified sessions in the last 90 days.</p>
+          <p class="ranking-intro mt-2">The highest lifetime totals recorded by participating browsers.</p>
         </div>
         <button class="secondary-button" type="button" data-claim>Join the leaderboard</button>
       </div>
@@ -101,7 +90,7 @@
         </div>
         <ol id="ranking-results" class="m-0 list-none p-0" aria-label="Ranked participants"></ol>
         <p id="ranking-status" class="ranking-status px-4 py-7 sm:px-6" role="status">
-          The leaderboard is offline while global tracking is being set up.
+          Loading lifetime rankings…
         </p>
       </div>
     </section>
@@ -145,32 +134,17 @@
 
   <dialog id="certificate" aria-labelledby="certificate-title">
     <div class="dialog-heading"><h2 id="certificate-title">Certificate of Wasted Life</h2><button class="close icon-button" type="button" data-close aria-label="Close">×</button></div>
-    <p id="certificate-status" role="status">Sign in with Google to put your name on it.</p>
-    <button id="google" class="primary-button" type="button">Continue with Google</button>
-    <form id="certificate-form" hidden>
-      <label id="name-label" hidden>Certificate name<input id="recipient" name="recipient" autocomplete="off" maxlength="160" dir="auto"></label>
-      <button id="issue" class="primary-button" type="submit">Issue certificate</button>
+    <p id="certificate-status" role="status"></p>
+    <form id="certificate-form" class="grid gap-3">
+      <label>Certificate name<input id="recipient" name="recipient" autocomplete="off" placeholder="Your name or nickname" maxlength="160" dir="auto" required></label>
+      <p class="detail">This name and your browser’s lifetime time are saved and can appear on the public leaderboard.</p>
+      <button id="issue" class="primary-button justify-self-start" type="submit">Generate my certificate</button>
     </form>
     <img id="certificate-preview" class="certificate-preview" alt="Preview of your personalised Certificate of Wasted Life" hidden>
     <div id="certificate-actions" class="action-row" hidden>
       <button id="png" type="button">Download PNG</button>
       <button id="pdf" type="button">Download PDF</button>
-      <button id="share" type="button" hidden>Share image</button>
-      <button id="copy" type="button">Copy site link</button>
     </div>
-    <label id="copy-fallback" hidden>Site link<input id="share-url" readonly></label>
-    <section id="rank-controls" class="ranking-account mt-5 pt-4" aria-labelledby="rank-account-title" hidden>
-      <h3 id="rank-account-title" class="text-base font-bold">Public leaderboard</h3>
-      <form id="rank-publish" autocomplete="off" hidden>
-        <p>Publish this verified time with a public nickname of your choice.</p>
-        <label for="rank-alias">Leaderboard nickname</label>
-        <input id="rank-alias" class="w-full" minlength="2" maxlength="40" required>
-        <button id="rank-submit" class="mt-2" type="submit">Publish my time</button>
-      </form>
-      <button id="rank-remove" class="text-button" type="button">Remove my public entry</button>
-      <p id="rank-status" class="ranking-feedback" role="status"></p>
-    </section>
-    <button id="signout" class="text-button" type="button" hidden>Sign out</button>
   </dialog>
 
   <dialog id="exit" aria-labelledby="exit-title">
@@ -183,13 +157,11 @@
   <dialog id="privacy" aria-labelledby="privacy-title">
     <div class="dialog-heading"><h2 id="privacy-title">Privacy</h2><button class="close icon-button" type="button" data-close aria-label="Close">×</button></div>
     <p>We count eligible visible-session time. Browser visibility can’t tell us whether anyone is looking at the screen.</p>
-    <p>Supabase receives a random browser and session identifier, a session credential, contribution intervals and server timestamps. The database keeps session records for about 24 hours and retains aggregate totals. The activity estimate counts visible sessions heard from within 180 seconds.</p>
-    <p>This browser stores lifetime time, milestones and the last confirmed global figures locally. Corporate mode keeps salary in memory. There are no advertising trackers.</p>
-    <p>Google sign-in is used for personalised certificates. Supabase Auth keeps your Google identity and profile while your account is in use and removes inactive accounts after about 180 days without a sign-in and with no recent certificate. The app uses the display name and does not access Gmail, contacts, Drive or Calendar. Recipient names and certificate files stay in the browser unless you choose to share them. Certificate IDs, account IDs, durations and dates are kept for about 30 days. If you join the public leaderboard, your chosen nickname and best verified time can appear for up to 90 days. You can remove your entry after signing in. Certificates are fictional and carry no accreditation.</p>
-    <p>GitHub Pages serves the site, Supabase handles data and authentication, and Google verifies the sign-in. See the repository privacy notice for deletion requests.</p>
+    <p>Your browser stores lifetime time and milestone progress. Corporate mode keeps salary in memory.</p>
+    <p>Generating a certificate saves the name you enter, your browser’s random identifier, its lifetime time, and the certificate ID and date in the site’s data file. The leaderboard can display your name and time indefinitely. Clearing local progress resets the browser timer. Saved entries stay on the board.</p>
+    <p>Certificates are fictional and carry no accreditation.</p>
     <button id="clear-local" type="button">Clear browser lifetime and achievements</button>
     <p id="privacy-status" role="status"></p>
-    <a class="privacy-link" href="https://github.com/AlexStiffler/waste-your-life/blob/main/docs/privacy.md">Full privacy notice</a>
   </dialog>
   <script type="module" src="/src/main.js"></script>
 </body>

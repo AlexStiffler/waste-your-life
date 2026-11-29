@@ -2,38 +2,30 @@
 
 Every second counts. Unfortunately.
 
-A single-page internet experiment that measures eligible visible-session time. It starts automatically, keeps a browser-local lifetime timer, and contributes periodic validated updates to a shared counter when Supabase is connected. Signing in with Google is optional and opens access to personalised certificates from the Department of Unproductive Affairs.
+A Matrix-inspired timer for wasting time. Enter a name to generate a PNG or PDF certificate and submit that browser's lifetime total to the all-time top 10.
 
 ## Run locally
 
-Use Node.js 22.19 or newer, preferably Node.js 24.
+Use Node.js 22.19 or newer.
 
 ```sh
 npm ci
-npm run dev
+npm run build
+npm run preview -- --host localhost --port 5173
 ```
 
-Open the Vite URL with the `/waste-your-life/` path. Local timing, quips, milestones, corporate mode and themes work with no credentials. Copy `.env.example` to `.env.local` and enter the project URL and public publishable key to connect a configured Supabase project. Any environment attached to a production database contributes real time, so use a separate free test project for manual testing if one is available.
+Open `http://localhost:5173/waste-your-life/`. The site creates `data/certificates.json` when someone first claims a certificate. The file stores the name, browser ID, lifetime time, certificate ID, and issue date. It is excluded from Git. The board keeps the highest total per browser and has no time cutoff. The browser reports its own time.
 
 ```sh
 npm test
-npx playwright install chromium firefox webkit
-npm run test:e2e
-npm audit --audit-level=moderate
-npm run build
+npx playwright install chromium
+npm run test:e2e -- --project chrome
 ```
 
-The browser suite intercepts all requests to its mock Supabase origin. For real PostgreSQL integration, set `TEST_DATABASE_URL` to a fresh, disposable, empty PostgreSQL database and run `npm test`. The test creates fixture roles and schemas. Never point it at Supabase production. Set `TEST_EDGE=1` to include an installed Microsoft Edge.
+The browser tests write to a separate temporary file.
 
-## Release
+## Hosting
 
-The intended repository is [AlexStiffler/waste-your-life](https://github.com/AlexStiffler/waste-your-life), with [GitHub Pages](https://alexstiffler.github.io/waste-your-life/) as the intended public URL.
-
-- [Deployment and provider setup](docs/deployment.md)
-- [Architecture and metric definitions](docs/architecture.md)
-- [Privacy and deletion](docs/privacy.md)
-- [Security and operational controls](docs/security.md)
-- [Cost and capacity](docs/cost-and-capacity.md)
-- [Test evidence](docs/test-report.md)
+Run `node scripts/build-hosted-site.js` to build the Sites Worker. It uses a private R2 binding for a single `certificates.json` file. Local and hosted records are independent. Static hosting alone can serve the UI, while the certificate and leaderboard endpoints require a running Worker or Node server.
 
 Licensed under [MIT](LICENSE).

@@ -1,22 +1,21 @@
-import { configured, rpc } from './api.js';
 import { formatDuration } from './timer.js';
 
-export function mountLeaderboard({ section, results, status }) {
+export function mountLeaderboard({ results, status, onTotals }) {
   let request = 0;
 
   async function refresh() {
-    if (!configured) {
-      status.textContent = 'The leaderboard is offline while global tracking is being set up.';
-      return;
-    }
     const attempt = ++request;
     try {
-      const entries = await rpc('wyl_ranking');
-      if (!Array.isArray(entries)) throw new Error('Unexpected ranking response.');
+      const response = await fetch(`${import.meta.env.BASE_URL}api/leaderboard`, { signal: AbortSignal.timeout(8000) });
+      if (!response.ok) throw new Error('Ranking request failed.');
+      const { entries, total, participants } = await response.json();
+      if (!Array.isArray(entries) || typeof total !== 'string' || !/^\d+$/.test(total) ||
+          !Number.isSafeInteger(participants)) throw new Error('Unexpected ranking response.');
       if (attempt !== request) return;
 
+      onTotals({ total, participants });
       const rows = entries.slice(0, 10).filter((entry) => typeof entry.name === 'string' &&
-        Number.isSafeInteger(entry.seconds) && entry.seconds > 0);
+        Number.isSafeInteger(entry.seconds) && entry.seconds >= 0);
       results.replaceChildren(...rows.map(({ name, seconds }, index) => {
         const row = document.createElement('li');
         row.className = 'ranking-row grid items-center gap-3 px-4 sm:px-6';
@@ -34,7 +33,7 @@ export function mountLeaderboard({ section, results, status }) {
         return row;
       }));
       status.hidden = rows.length > 0;
-      status.textContent = 'No ranked sessions yet. Claim a certificate to enter your verified time.';
+      status.textContent = 'No entries yet. Claim a certificate to put your lifetime time on the board.';
     } catch {
       if (attempt === request) {
         status.hidden = false;
@@ -45,14 +44,7 @@ export function mountLeaderboard({ section, results, status }) {
     }
   }
 
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      void refresh();
-    }, { rootMargin: '180px' });
-    observer.observe(section);
-  } else void refresh();
+  void refresh();
 
   return refresh;
 }
