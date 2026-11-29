@@ -66,7 +66,7 @@ export function mountMatrixRain(canvas, button) {
 
   function updateMotion() {
     cancelAnimationFrame(frame);
-    button.textContent = paused ? 'Play animation' : 'Pause animation';
+    button.textContent = paused ? 'Jump back in' : 'Skip the Matrix';
     if (!paused && !document.hidden) {
       lastPaint = performance.now();
       frame = requestAnimationFrame(animate);
@@ -75,14 +75,26 @@ export function mountMatrixRain(canvas, button) {
 
   function clearGlow() { background.removeAttribute('data-glow'); }
 
-  window.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse') return;
-    background.style.setProperty('--pointer-x', `${event.clientX}px`);
-    background.style.setProperty('--pointer-y', `${event.clientY}px`);
+  function positionGlow({ clientX, clientY }) {
+    background.style.setProperty('--pointer-x', `${clientX}px`);
+    background.style.setProperty('--pointer-y', `${clientY}px`);
     background.setAttribute('data-glow', '');
+  }
+
+  function trackTouch(event) {
+    const touch = event.touches[0];
+    if (touch) positionGlow(touch);
+    else clearGlow();
+  }
+
+  window.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'mouse') positionGlow(event);
   }, { passive: true });
+  for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
+    window.addEventListener(type, trackTouch, { passive: true });
+  }
   window.addEventListener('pointerout', (event) => {
-    if (!event.relatedTarget) clearGlow();
+    if (event.pointerType === 'mouse' && !event.relatedTarget) clearGlow();
   });
   window.addEventListener('blur', clearGlow);
 

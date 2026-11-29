@@ -73,9 +73,9 @@ test('the dark-only UI shows static digital rain when reduced motion is requeste
   const axe = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect((await axe()).violations).toEqual([]);
   await expect(page.locator('#matrix-rain')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Play animation' })).toBeVisible();
-  await page.getByRole('button', { name: 'Play animation' }).click();
-  await expect(page.getByRole('button', { name: 'Pause animation' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Jump back in' })).toBeVisible();
+  await page.getByRole('button', { name: 'Jump back in' }).click();
+  await expect(page.getByRole('button', { name: 'Skip the Matrix' })).toBeVisible();
 });
 
 test('only one loaded tab accrues time and ownership transfers', async ({ page, context }) => {
