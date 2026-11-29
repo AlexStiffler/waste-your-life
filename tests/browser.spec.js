@@ -101,7 +101,7 @@ test('a named certificate is saved, downloadable and ranked after reload', async
   const name = `Matrix ${randomUUID()}`;
   await page.addInitScript(() => localStorage.setItem('wyl:lifetime', JSON.stringify(3600000)));
   await page.goto('./');
-  await page.getByRole('button', { name: 'Claim your certificate' }).click();
+  await page.getByRole('button', { name: 'Join the leaderboard' }).click();
   await page.getByLabel('Certificate name').fill(name);
   await page.getByRole('button', { name: 'Generate my certificate' }).click();
   await expect(page.getByRole('img', { name: /preview of your personalised certificate/i })).toBeVisible();
