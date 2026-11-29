@@ -60,7 +60,7 @@ function renderWorld() {
   const key = [latestGlobal?.total, latestGlobal?.active, status].join('/');
   if (renderedWorld === key) return;
   renderedWorld = key;
-  const parts = latestGlobal ? globalParts(latestGlobal.total) : ['–', '––', '––', '––'];
+  const parts = latestGlobal ? globalParts(latestGlobal.total) : ['—', '—', '—', '—'];
   for (const [index, id] of ['days', 'hours', 'minutes', 'seconds'].entries()) byId(id).textContent = parts[index];
   byId('world-timer').dataset.long = String(parts[0].length >= 4);
   byId('world-timer').dataset.veryLong = String(parts[0].length >= 10);
@@ -210,26 +210,6 @@ window.addEventListener('storage', (event) => {
   render();
 });
 
-const media = matchMedia('(prefers-color-scheme: light)');
-function applyTheme() {
-  const saved = local.get('theme');
-  const theme = ['light', 'dark'].includes(saved) ? saved : media.matches ? 'light' : 'dark';
-  document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f7f2ed' : '#141414';
-  byId('theme').setAttribute('aria-label', `Switch to ${theme === 'light' ? 'dark' : 'light'} theme`);
-}
-let memoryTheme;
-byId('theme').addEventListener('click', () => {
-  memoryTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-  if (local.set('theme', memoryTheme)) applyTheme();
-  else {
-    document.documentElement.dataset.theme = memoryTheme;
-    byId('theme').setAttribute('aria-label', `Switch to ${memoryTheme === 'light' ? 'dark' : 'light'} theme`);
-  }
-});
-media.addEventListener('change', () => { if (!memoryTheme) applyTheme(); });
-applyTheme();
-
 for (const opener of document.querySelectorAll('[data-open]')) {
   opener.addEventListener('click', () => {
     const id = opener.dataset.open;
@@ -293,3 +273,14 @@ byId('claim').addEventListener('click', () => void claim());
 visibility();
 if (sync && !latestGlobal && !eligible()) void sync.readOnly();
 if (returning) void claim();
+
+// Start the decorative scene after the timer and controls are ready.
+function loadScene() {
+  void import('./space-scene.js').then(({ mountSpaceScene }) => mountSpaceScene({
+    scene: byId('scene'), artwork: byId('black-hole'), canvas: byId('space-canvas'),
+    button: byId('scene-motion'), label: byId('motion-label'), storage: local,
+  })).catch(() => { /* The still artwork remains available. */ });
+}
+
+if (document.readyState === 'complete') loadScene();
+else window.addEventListener('load', loadScene, { once: true });

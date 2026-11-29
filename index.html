@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#121212">
+  <meta name="theme-color" content="#080708">
+  <meta name="color-scheme" content="dark">
   <title>Waste Your Life — The World's Most Unproductive Website</title>
   <meta name="description" content="Join humanity in achieving absolutely nothing. Watch the world's collective wasted time grow and claim your personalised Certificate of Wasted Life.">
   <link rel="canonical" href="https://alexstiffler.github.io/waste-your-life/">
@@ -29,52 +30,61 @@
         <span class="brand-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12M6 20h12M8 4v3c0 2 1 3 4 5-3 2-4 3-4 5v3m8-16v3c0 2-1 3-4 5 3 2 4 3 4 5v3M10 17h4"/></svg></span>
         WASTE YOUR LIFE<span class="wordmark-period">.</span>
       </a>
-      <button id="theme" class="icon-button" type="button" aria-label="Switch to light theme" title="Switch theme">
-        <svg class="sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-        <svg class="moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></svg>
+      <button id="scene-motion" class="motion-control" type="button" hidden>
+        <svg class="motion-pause" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>
+        <svg class="motion-play" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></svg>
+        <span id="motion-label">Pause motion</span>
       </button>
     </div>
   </header>
-  <main id="main" class="shell">
-    <section class="intro" aria-labelledby="title">
-      <h1 id="title">Waste Your Life<span>.</span></h1>
-      <p>The world's most unproductive website.</p>
-      <p class="tagline">Every second counts. Unfortunately.</p>
-    </section>
-
-    <section class="world" aria-labelledby="world-label">
-      <div class="world-inner">
-        <h2 id="world-label">Total time wasted by humanity</h2>
-        <div id="world-timer" class="world-timer" role="timer" aria-live="off" aria-labelledby="world-label">
-          <span class="digit-group"><span id="days">–</span><small>d</small></span><span class="separator" aria-hidden="true">:</span>
-          <span class="digit-group"><span id="hours">––</span><small>h</small></span><span class="separator" aria-hidden="true">:</span>
-          <span class="digit-group"><span id="minutes">––</span><small>m</small></span><span class="separator" aria-hidden="true">:</span>
-          <span class="digit-group"><span id="seconds">––</span><small>s</small></span>
+  <main id="main">
+    <section class="hero" aria-labelledby="title">
+      <div id="scene" class="scene" aria-hidden="true">
+        <img id="black-hole" class="orbital-art" src="%BASE_URL%black-hole-1536.webp"
+          srcset="%BASE_URL%black-hole-768.webp 768w, %BASE_URL%black-hole-1536.webp 1536w"
+          sizes="(max-width: 760px) 650px, (max-width: 1375px) 80vw, 1100px"
+          width="1536" height="1024" fetchpriority="high" alt="">
+        <canvas id="space-canvas"></canvas>
+      </div>
+      <div class="shell hero-inner">
+        <div class="intro">
+          <h1 id="title">Waste your<br>life<span>.</span></h1>
+          <p class="tagline">Every second counts. Unfortunately.</p>
+          <p class="hero-description">The world’s most unproductive website.</p>
+          <button id="claim" class="primary-button" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 16H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7M7 8h9m-9 4h4"/><circle cx="17" cy="15" r="3"/><path d="M15 17.5V22l2-1 2 1v-4.5"/></svg> Claim your certificate</button>
         </div>
-        <div class="world-meta"><span id="live-dot" class="status-dot" aria-hidden="true"></span><span id="active">Active count unavailable</span><span class="meta-divider" aria-hidden="true">·</span><span id="sync-status">Sync unavailable</span></div>
       </div>
     </section>
 
-    <section class="personal" aria-labelledby="personal-label">
-      <h2 id="personal-label">Your contribution to absolutely nothing</h2>
-      <div id="personal-timer" class="personal-timer" role="timer" aria-live="off" aria-labelledby="personal-label">00:00:00</div>
-      <p id="quip" class="quip">You could be doing something meaningful right now.</p>
-      <p id="timing-status" class="notice" role="status" hidden></p>
-      <button id="claim" class="primary-button" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 16H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7M7 8h9m-9 4h4"/><circle cx="17" cy="15" r="3"/><path d="M15 17.5V22l2-1 2 1v-4.5"/></svg> Claim your certificate</button>
-      <p id="lifetime" class="lifetime">Lifetime on this browser <span id="lifetime-value">00:00:00</span></p>
-    </section>
+    <div class="shell readouts">
+      <section class="world" aria-labelledby="world-label">
+        <div class="world-inner">
+          <h2 id="world-label">Total time wasted by humanity</h2>
+          <div id="world-timer" class="world-timer" role="timer" aria-live="off" aria-labelledby="world-label">
+            <span class="digit-group"><span id="days">—</span><small>d</small></span><span class="separator" aria-hidden="true">:</span>
+            <span class="digit-group"><span id="hours">—</span><small>h</small></span><span class="separator" aria-hidden="true">:</span>
+            <span class="digit-group"><span id="minutes">—</span><small>m</small></span><span class="separator" aria-hidden="true">:</span>
+            <span class="digit-group"><span id="seconds">—</span><small>s</small></span>
+          </div>
+          <div class="world-meta"><span id="live-dot" class="status-dot" aria-hidden="true"></span><span id="active">Active count unavailable</span><span class="meta-divider" aria-hidden="true">·</span><span id="sync-status">Sync unavailable</span></div>
+        </div>
+      </section>
 
-    <div class="utilities" aria-label="Optional features">
-      <button type="button" data-open="achievements"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m8 12-2 8 6-3 6 3-2-8"/></svg> Achievements</button>
-      <span aria-hidden="true">/</span>
-      <button type="button" data-open="corporate"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12c5 3 13 3 18 0m-9 0v3"/></svg> Corporate mode</button>
-      <span aria-hidden="true">/</span>
-      <button type="button" data-open="exit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 4H5v16h6m-2-8h11m-4-4 4 4-4 4"/></svg> Call it a day</button>
+      <section class="personal" aria-labelledby="personal-label">
+        <h2 id="personal-label">Your contribution to absolutely nothing</h2>
+        <div id="personal-timer" class="personal-timer" role="timer" aria-live="off" aria-labelledby="personal-label">00:00:00</div>
+        <p id="quip" class="quip">You could be doing something meaningful right now.</p>
+        <p id="timing-status" class="notice" role="status" hidden></p>
+        <p id="lifetime" class="lifetime">Lifetime on this browser <span id="lifetime-value">00:00:00</span></p>
+      </section>
     </div>
   </main>
-  <footer class="footer">
-    <div class="footer-inner">
-      <p>No purpose. No productivity. No refunds.</p>
+  <footer class="footer shell">
+    <p>No purpose. No productivity. No refunds.</p>
+    <div class="utilities" aria-label="Optional features">
+      <button type="button" data-open="achievements"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m8 12-2 8 6-3 6 3-2-8"/></svg> Achievements</button>
+      <button type="button" data-open="corporate"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12c5 3 13 3 18 0m-9 0v3"/></svg> Corporate mode</button>
+      <button type="button" data-open="exit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 4H5v16h6m-2-8h11m-4-4 4 4-4 4"/></svg> Call it a day</button>
       <button type="button" data-open="privacy">Privacy</button>
     </div>
   </footer>

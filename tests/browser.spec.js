@@ -86,7 +86,7 @@ test('visible time accrues, pauses while hidden and persists through reload', as
   await expect(page.locator('#lifetime-value')).toHaveText(before);
 });
 
-test('responsive layout, keyboard navigation, themes and local utilities', async ({ page, context }) => {
+test('responsive layout, keyboard navigation and local utilities', async ({ page, context }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await mock(context, { total: '110996529' });
   await page.goto('./');
@@ -94,8 +94,6 @@ test('responsive layout, keyboard navigation, themes and local utilities', async
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Waste Your Life home' })).toBeFocused();
-  await page.getByRole('button', { name: 'Switch to light theme' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.getByRole('button', { name: 'Corporate mode' }).click();
   await page.getByLabel('Annual salary').pressSequentially('720000');
   await page.getByLabel('Currency').selectOption('GBP');
@@ -112,15 +110,24 @@ test('responsive layout, keyboard navigation, themes and local utilities', async
   await expect(page.getByText('Lifetime time and achievement progress cleared.')).toBeVisible();
 });
 
-test('dark and light themes pass the axe accessibility scan', async ({ page, context }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
+test('the dark-only UI honours reduced motion and passes the axe accessibility scan', async ({ page, context }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await mock(context, { total: '110996529' });
   await page.goto('./');
   await expect(page.locator('#days')).toHaveText('1,284');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await expect(page.getByRole('button', { name: /switch to .* theme/i })).toHaveCount(0);
   const axe = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect((await axe()).violations).toEqual([]);
-  await page.getByRole('button', { name: 'Switch to light theme' }).click();
-  expect((await axe()).violations).toEqual([]);
+  await page.waitForLoadState('networkidle');
+  const motion = page.locator('#scene-motion');
+  if (await motion.isVisible()) {
+    await expect(motion).toHaveText('Play motion');
+    await motion.click();
+    await expect(motion).toHaveText('Pause motion');
+    await motion.click();
+    await expect(motion).toHaveText('Play motion');
+  }
 });
 
 test('only one loaded tab accrues time and ownership transfers', async ({ page, context }) => {
