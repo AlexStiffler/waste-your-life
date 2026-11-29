@@ -39,25 +39,23 @@ test('visible time accrues, pauses while hidden and persists through reload', as
 
 test('responsive layout, keyboard navigation and local utilities', async ({ page, context }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => localStorage.setItem('wyl:lifetime', JSON.stringify(300000)));
   await mockRankings(context, '110996529');
   await page.goto('./');
   await expect(page.locator('#days')).toHaveText('1,284');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Waste Your Life home' })).toBeFocused();
-  await page.getByRole('button', { name: 'Corporate mode' }).click();
-  await page.getByLabel('Annual salary').pressSequentially('720000');
-  await page.getByLabel('Currency').selectOption('GBP');
-  await expect(page.locator('#money')).toContainText('£');
+  await expect(page.getByRole('heading', { name: 'Waste your life in this Matrix.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Corporate mode' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Call it a day' })).toHaveCount(0);
+  await expect(page.getByText('2 / 10 unlocked')).toBeVisible();
+  await expect(page.getByText('Next: Tank at 00:15:00')).toBeVisible();
+  await page.locator('.hero').getByRole('button', { name: /Achievements/ }).click();
+  await expect(page.getByText('Mouse', { exact: true })).toBeVisible();
+  await expect(page.getByText('Neo', { exact: true })).toBeVisible();
+  await expect(page.getByText('48:00:00')).toBeVisible();
   await page.getByRole('button', { name: 'Close' }).click();
-  await page.getByRole('button', { name: 'Achievements' }).click();
-  await expect(page.getByText('Beginner Waster')).toBeVisible();
-  await expect(page.getByText('A Whole Day of Nothing')).toBeVisible();
-  await expect(page.getByText('24:00:00')).toBeVisible();
-  await page.getByRole('button', { name: 'Close' }).click();
-  await page.getByRole('button', { name: 'Call it a day' }).click();
-  await expect(page.getByText('Your timer is paused.', { exact: false })).toBeVisible();
-  await page.getByRole('button', { name: 'Resume wasting time' }).click();
   await expect(page.getByRole('link', { name: 'Akhil Sharma' })).toHaveAttribute('href', 'https://akhilsharma.co/');
   await page.getByRole('button', { name: 'Privacy' }).click();
   await page.getByRole('button', { name: 'Clear browser lifetime and achievements' }).click();

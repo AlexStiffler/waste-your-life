@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#050905">
+  <meta name="theme-color" content="#0a100d">
   <meta name="color-scheme" content="dark">
-  <title>Waste Your Life — The World's Most Unproductive Website</title>
-  <meta name="description" content="Join humanity in achieving absolutely nothing. Watch the world's collective wasted time grow and claim your personalised Certificate of Wasted Life.">
+  <title>Waste Your Life in This Matrix</title>
+  <meta name="description" content="Track lifetime time in the Matrix, unlock character milestones, and claim your personalised Certificate of Wasted Life.">
   <link rel="canonical" href="https://alexstiffler.github.io/waste-your-life/">
   <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg">
   <link rel="stylesheet" href="/src/styles.css">
@@ -39,12 +39,18 @@
   <main id="main">
     <section class="shell hero grid items-center gap-8 lg:gap-12" aria-labelledby="title">
       <div class="intro min-w-0">
-        <p class="hero-description mb-4">The world’s most unproductive website.</p>
-        <h1 id="title">Waste your<br><span>life.</span></h1>
-        <p class="tagline mb-7 mt-6">Every second counts. Unfortunately.</p>
+        <p class="hero-description mb-4">The Matrix is running.</p>
+        <h1 id="title">Waste your life <span>in this Matrix.</span></h1>
+        <p class="tagline mb-7 mt-6">Track your lifetime in the simulation and unlock character milestones.</p>
         <button id="claim" data-claim class="primary-button inline-flex items-center gap-2.5" type="button">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 16H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7M7 8h9m-9 4h4"/><circle cx="17" cy="15.5" r="3"/><path d="M15 18V22l2-1 2 1v-4"/></svg>
           Claim your certificate
+        </button>
+        <button type="button" data-open="achievements" class="hero-achievements mt-5 w-full text-left" aria-describedby="achievement-next">
+          <span class="hero-achievements-heading">
+            <span>Achievements</span><span id="achievement-count">0 / 10 unlocked</span>
+          </span>
+          <span id="achievement-next" class="achievement-next">Next: Mouse at 00:01:00</span>
         </button>
       </div>
       <div id="scene" class="viewer relative isolate min-w-0 overflow-hidden rounded-2xl">
@@ -68,7 +74,7 @@
       </section>
 
       <section class="personal" aria-labelledby="personal-label">
-        <h2 id="personal-label">Your contribution to absolutely nothing</h2>
+        <h2 id="personal-label">Time in this session</h2>
         <div id="personal-timer" class="personal-timer" role="timer" aria-live="off" aria-labelledby="personal-label">00:00:00</div>
         <p id="quip" class="quip">You could be doing something meaningful right now.</p>
         <p id="timing-status" class="notice" role="status" hidden></p>
@@ -98,14 +104,6 @@
   <footer class="footer shell">
     <p>No purpose. No productivity. No refunds.</p>
     <div class="utilities" aria-label="Optional features">
-      <button type="button" data-open="achievements"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m8 12-2 8 6-3 6 3-2-8"/></svg> Achievements</button>
-      <button type="button" data-open="corporate"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12c5 3 13 3 18 0m-9 0v3"/></svg> Corporate mode</button>
-      <button type="button" data-open="exit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 4H5v16h6m-2-8h11m-4-4 4 4-4 4"/></svg> Call it a day</button>
-      <button id="scene-motion" class="motion-control" type="button" hidden>
-        <svg class="motion-pause" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>
-        <svg class="motion-play" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></svg>
-        <span id="motion-label">Pause motion</span>
-      </button>
       <button type="button" data-open="privacy">Privacy</button>
     </div>
     <div class="footer-credit w-full pt-3">
@@ -115,21 +113,8 @@
 
   <dialog id="achievements" aria-labelledby="achievements-title">
     <div class="dialog-heading"><h2 id="achievements-title">Achievements</h2><button class="close icon-button" type="button" data-close aria-label="Close">×</button></div>
-    <p>Milestones for eligible time wasted on this browser.</p>
+    <p>Unlock these Matrix characters with lifetime time on this browser.</p>
     <ol id="milestones" class="milestones"></ol>
-  </dialog>
-
-  <dialog id="corporate" aria-labelledby="corporate-title">
-    <div class="dialog-heading"><h2 id="corporate-title">Corporate mode</h2><button class="close icon-button" type="button" data-close aria-label="Close">×</button></div>
-    <p>Put a price on this session. Your salary stays in this tab.</p>
-    <form id="salary-form" class="salary-form" autocomplete="off">
-      <label>Annual salary<input name="salary" type="number" min="0" max="1000000000000" step="any" placeholder="0"></label>
-      <label>Currency<select name="currency"><option>INR</option><option>USD</option><option>GBP</option><option>EUR</option></select></label>
-      <label>Working days per year<input name="days" type="number" min="1" max="366" value="250" required></label>
-      <label>Hours per working day<input name="hours" type="number" min="0.25" max="24" step="any" value="8" required></label>
-      <p id="money" class="money" aria-live="off">—</p>
-    </form>
-    <p class="detail">Estimated session cost is annual salary divided by annual working seconds, multiplied by eligible session seconds. Taxes and benefits are excluded.</p>
   </dialog>
 
   <dialog id="certificate" aria-labelledby="certificate-title">
@@ -147,17 +132,10 @@
     </div>
   </dialog>
 
-  <dialog id="exit" aria-labelledby="exit-title">
-    <div class="dialog-heading"><h2 id="exit-title">A productive decision</h2><button class="close icon-button" type="button" data-close aria-label="Close">×</button></div>
-    <p>Congratulations. You finally decided to do something productive.</p>
-    <p id="exit-status" role="status">Your timer is paused. You can close this tab whenever you like.</p>
-    <button id="resume" class="text-button" type="button">Resume wasting time</button>
-  </dialog>
-
   <dialog id="privacy" aria-labelledby="privacy-title">
     <div class="dialog-heading"><h2 id="privacy-title">Privacy</h2><button class="close icon-button" type="button" data-close aria-label="Close">×</button></div>
     <p>We count eligible visible-session time. Browser visibility can’t tell us whether anyone is looking at the screen.</p>
-    <p>Your browser stores lifetime time and milestone progress. Corporate mode keeps salary in memory.</p>
+    <p>Your browser stores lifetime time and milestone progress.</p>
     <p>Generating a certificate saves the name you enter, your browser’s random identifier, its lifetime time, and the certificate ID and date in the site’s data file. The leaderboard can display your name and time indefinitely. Clearing local progress resets the browser timer. Saved entries stay on the board.</p>
     <p>Certificates are fictional and carry no accreditation.</p>
     <button id="clear-local" type="button">Clear browser lifetime and achievements</button>

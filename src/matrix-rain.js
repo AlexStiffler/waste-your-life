@@ -33,8 +33,8 @@ export function mountMatrixRain(canvas, button) {
       for (const [index, character] of stream.characters.entries()) {
         const y = (head - index) * cell;
         if (y < 0 || y > height) continue;
-        const opacity = 0.82 * (1 - index / stream.characters.length);
-        context.fillStyle = index === 0 ? '#bdffd0' : `rgba(50, 242, 104, ${opacity})`;
+        const opacity = 0.69 * (1 - index / stream.characters.length);
+        context.fillStyle = index === 0 ? '#94b49d' : `rgba(91, 147, 111, ${opacity})`;
         context.fillText(character, x, y);
       }
     }

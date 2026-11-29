@@ -1,7 +1,8 @@
 import messages from './data/messages.json';
-import { VisibleClock, calculateSalary, formatDuration, globalParts, toSeconds } from './timer.js';
+import { VisibleClock, formatDuration, globalParts, toSeconds } from './timer.js';
 import { storageFor, browserIdentity, getJournal, validMilliseconds } from './storage.js';
 import { coordinate } from './coordination.js';
+import { earnedMilestones, milestones } from './achievements.js';
 import { setupClaim } from './claim.js';
 import { mountLeaderboard } from './leaderboard.js';
 
@@ -13,7 +14,6 @@ const journal = getJournal(tab, restoring);
 const clock = new VisibleClock(journal.elapsed, validMilliseconds(local.get('lifetime')));
 let persistent = local.set('probe', 1);
 local.remove('probe');
-let paused = false;
 let owns = false;
 let present = true;
 let identity;
@@ -53,7 +53,7 @@ function renderWorld() {
     : 'Waiting for lifetime rankings';
 }
 
-function eligible() { return present && !paused && document.visibilityState === 'visible'; }
+function eligible() { return present && document.visibilityState === 'visible'; }
 
 const coordinator = coordinate(local, (ownership) => {
   if (ownership) {
@@ -68,12 +68,7 @@ const coordinator = coordinate(local, (ownership) => {
   render();
 });
 
-const milestones = [
-  [60, 'Beginner Waster'], [300, 'Certified Procrastinator'], [900, 'Corporate Professional'],
-  [1800, 'Master of Nothing'], [3600, 'Legendary Time Waster'], [18000, 'Existential Crisis'],
-  [28800, 'Full-Time Procrastinator'], [43200, 'Half-Day Specialist'],
-  [64800, 'Clockwork Holdout'], [86400, 'A Whole Day of Nothing'],
-];
+let unlocked = -1;
 const { milestones: special, ...categories } = messages;
 const regular = Object.values(categories);
 const quips = regular[0].flatMap((_, index) => regular.map((category) => category[index]));
@@ -84,26 +79,15 @@ function quipAt(seconds) {
   return quips[Math.max(0, Math.floor((seconds - 30) / 10)) % quips.length];
 }
 
-function renderSalary() {
-  const form = byId('salary-form');
-  const fields = form.elements;
-  const salary = fields.namedItem('salary');
-  const value = salary.value && form.checkValidity() ? calculateSalary(
-    salary.valueAsNumber, fields.namedItem('days').valueAsNumber,
-    fields.namedItem('hours').valueAsNumber, toSeconds(clock.session),
-  ) : null;
-  byId('money').textContent = value !== null && value !== '' ? new Intl.NumberFormat(undefined, {
-    style: 'currency', currency: fields.namedItem('currency').value,
-  }).format(value) : '—';
-}
-
 function renderMilestones() {
   byId('milestones').replaceChildren(...milestones.map(([seconds, title]) => {
     const item = document.createElement('li');
     const name = document.createElement('strong');
     const status = document.createElement('span');
     name.textContent = title;
-    status.textContent = clock.lifetime >= seconds * 1000 ? 'Earned' : formatDuration(seconds);
+    const earned = clock.lifetime >= seconds * 1000;
+    status.textContent = `${formatDuration(seconds)}${earned ? ' · Unlocked' : ''}`;
+    item.dataset.earned = String(earned);
     item.append(name, status);
     return item;
   }));
@@ -119,16 +103,23 @@ function render() {
       renderedQuip = quip;
       byId('quip').textContent = quip;
     }
-    if (byId('corporate').open) renderSalary();
   }
   const lifetime = formatDuration(toSeconds(clock.lifetime));
   if (byId('lifetime-value').textContent !== lifetime) {
     byId('lifetime-value').textContent = lifetime;
+  }
+  const reached = earnedMilestones(toSeconds(clock.lifetime));
+  if (reached !== unlocked) {
+    unlocked = reached;
+    byId('achievement-count').textContent = `${unlocked} / ${milestones.length} unlocked`;
+    const next = milestones[unlocked];
+    byId('achievement-next').textContent = next
+      ? `Next: ${next[1]} at ${formatDuration(next[0])}` : 'All characters unlocked';
     if (byId('achievements').open) renderMilestones();
   }
   const notice = [
     !persistent ? 'Browser storage is unavailable. Lifetime time may be lost.' : '',
-    paused ? 'Session paused.' : !owns && eligible() && Date.now() - ownershipWaitStarted >= 750
+    !owns && eligible() && Date.now() - ownershipWaitStarted >= 750
       ? 'Waiting for the timer in another tab.' : '',
   ].filter(Boolean).join(' ');
   if (renderedNotice !== notice) {
@@ -178,25 +169,12 @@ for (const opener of document.querySelectorAll('[data-open]')) {
   opener.addEventListener('click', () => {
     const id = opener.dataset.open;
     if (id === 'achievements') renderMilestones();
-    if (id === 'corporate') renderSalary();
-    if (id === 'exit') { paused = true; visibility(); }
     byId(id).showModal();
   });
 }
 for (const button of document.querySelectorAll('[data-close]')) {
   button.addEventListener('click', () => button.closest('dialog').close());
 }
-byId('resume').addEventListener('click', () => {
-  paused = false;
-  byId('exit').close();
-  visibility();
-});
-byId('exit').addEventListener('close', () => {
-  if (paused) { paused = false; visibility(); }
-});
-byId('salary-form').addEventListener('input', renderSalary);
-byId('salary-form').addEventListener('submit', (event) => event.preventDefault());
-byId('corporate').addEventListener('close', () => { byId('salary-form').elements.namedItem('salary').value = ''; });
 byId('clear-local').addEventListener('click', () => {
   if (owns) clock.sample();
   clock.lifetime = 0;

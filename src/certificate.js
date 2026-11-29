@@ -1,11 +1,12 @@
+import { earnedMilestones, milestones } from './achievements.js';
 import { formatDuration } from './timer.js';
 
 const WIDTH = 1800;
 const HEIGHT = 1272;
 const CENTER = WIDTH / 2;
-const gold = '#4fc47a';
-const green = '#8cffab';
-const ink = '#d0f5d9';
+const gold = '#9d7842';
+const burgundy = '#562436';
+const ink = '#332923';
 const serif = 'Georgia, "Times New Roman", serif';
 const sans = 'system-ui, sans-serif';
 
@@ -56,9 +57,9 @@ function text(context, content, y, { size, family = serif, color = ink, weight =
 
 function divider(context, y) {
   const gradient = context.createLinearGradient(390, y, 1410, y);
-  gradient.addColorStop(0, '#4fc47a00');
+  gradient.addColorStop(0, '#9d784200');
   gradient.addColorStop(.5, gold);
-  gradient.addColorStop(1, '#4fc47a00');
+  gradient.addColorStop(1, '#9d784200');
   context.strokeStyle = gradient;
   context.lineWidth = 2;
   context.beginPath();
@@ -88,32 +89,17 @@ function stamp(context) {
     else context.lineTo(x, posY);
   }
   context.closePath();
-  context.fillStyle = green;
+  context.fillStyle = burgundy;
   context.fill();
-  context.strokeStyle = '#76e69a';
+  context.strokeStyle = '#d8b97a';
   context.lineWidth = 1.5;
   for (const radius of [59, 64]) {
     context.beginPath();
     context.arc(0, 0, radius, 0, 2 * Math.PI);
     context.stroke();
   }
-  context.lineWidth = 2.2;
-  context.beginPath();
-  context.moveTo(-15, -20);
-  context.lineTo(15, -20);
-  context.moveTo(-15, 20);
-  context.lineTo(15, 20);
-  context.moveTo(-11, -20);
-  context.bezierCurveTo(-11, -9, -9, -5, 0, 0);
-  context.bezierCurveTo(9, 5, 11, 9, 11, 20);
-  context.moveTo(11, -20);
-  context.bezierCurveTo(11, -9, 9, -5, 0, 0);
-  context.bezierCurveTo(-9, 5, -11, 9, -11, 20);
-  context.moveTo(-6, 16);
-  context.lineTo(6, 16);
-  context.stroke();
   context.restore();
-  text(context, 'D U A', y + 44, { size: 13, color: '#b9ffca', family: sans, weight: '700' });
+  text(context, 'DUA', y + 15, { size: 33, color: '#f3dfac', weight: 'bold' });
 }
 
 function recipientLines(context, name) {
@@ -140,11 +126,11 @@ export function drawCertificate({ name, receipt, url }) {
   canvas.height = HEIGHT;
   const context = canvas.getContext('2d');
   const background = context.createRadialGradient(CENTER, HEIGHT / 2, 155, CENTER, HEIGHT / 2, 1080);
-  background.addColorStop(0, '#133824');
-  background.addColorStop(1, '#050d09');
+  background.addColorStop(0, '#fffcf5');
+  background.addColorStop(1, '#eadbc1');
   context.fillStyle = background;
   context.fillRect(0, 0, WIDTH, HEIGHT);
-  rectangle(context, 30, green, 5);
+  rectangle(context, 30, burgundy, 5);
   rectangle(context, 43, gold, 2);
   rectangle(context, 54, gold, 1);
   flourish(context, 60, 60, 1, 1);
@@ -152,23 +138,24 @@ export function drawCertificate({ name, receipt, url }) {
   flourish(context, 60, HEIGHT - 60, 1, -1);
   flourish(context, WIDTH - 60, HEIGHT - 60, -1, -1);
 
-  text(context, 'DEPARTMENT OF UNPRODUCTIVE AFFAIRS', 148, { size: 34, color: green, family: sans, weight: '600' });
+  text(context, 'DEPARTMENT OF UNPRODUCTIVE AFFAIRS', 148, { size: 34, color: burgundy, family: sans, weight: '600' });
   divider(context, 192);
-  text(context, 'CERTIFICATE OF WASTED LIFE', 303, { size: 73, color: green, weight: 'bold' });
+  text(context, 'CERTIFICATE OF WASTED LIFE', 303, { size: 73, color: burgundy, weight: 'bold' });
   text(context, 'This officially certifies that', 392, { size: 38, weight: 'italic' });
   const names = recipientLines(context, name);
   names.forEach((line, index) => text(context, line, names.length > 1 ? 465 + 60 * index : 493, {
-    size: names.length > 1 ? 62 : 85, color: green, max: 1410,
+    size: names.length > 1 ? 62 : 85, color: burgundy, max: 1410,
   }));
-  text(context, 'has successfully wasted in this browser', 589, { size: 38, weight: 'italic' });
-  text(context, formatDuration(receipt.seconds), 716, { size: 111, family: serif, color: green, weight: 'bold' });
+  text(context, 'has recorded a lifetime total of', 589, { size: 38, weight: 'italic' });
+  text(context, formatDuration(receipt.seconds), 716, { size: 111, family: serif, color: burgundy, weight: 'bold' });
   divider(context, 765);
-  text(context, 'In recognition of outstanding dedication towards achieving absolutely nothing.', 835, { size: 35 });
+  const character = milestones[earnedMilestones(receipt.seconds) - 1]?.[1];
+  text(context, character ? `Highest milestone unlocked: ${character}` : 'In recognition of time spent in the simulation.', 835, { size: 35 });
   const date = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(receipt.issuedAt));
-  text(context, 'Date of achievement: ' + date, 899, { size: 27, family: sans });
+  text(context, 'Issued on ' + date, 899, { size: 27, family: sans });
   text(context, 'Certificate ID: ' + receipt.id, 940, { size: 23, family: sans });
   stamp(context);
-  text(context, 'Every second counts. Unfortunately.', 1147, { size: 31, color: green, weight: 'italic' });
+  text(context, 'Every second counts. Unfortunately.', 1147, { size: 31, color: burgundy, weight: 'italic' });
   text(context, url, 1194, { size: 24, family: sans });
   return canvas;
 }
