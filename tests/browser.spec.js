@@ -58,9 +58,7 @@ test('responsive layout, keyboard navigation and local utilities', async ({ page
   await expect(page.getByText('48:00:00')).toBeVisible();
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('link', { name: 'Akhil Sharma' })).toHaveAttribute('href', 'https://akhilsharma.co/');
-  await page.getByRole('button', { name: 'Privacy' }).click();
-  await page.getByRole('button', { name: 'Clear browser lifetime and achievements' }).click();
-  await expect(page.getByText('Lifetime time and achievement progress cleared.')).toBeVisible();
+  await expect(page.locator('footer').getByRole('button', { name: 'Privacy' })).toHaveCount(0);
 });
 
 test('the dark-only UI shows static digital rain when reduced motion is requested', async ({ page, context }) => {
@@ -101,7 +99,7 @@ test('a named certificate is saved, downloadable and ranked after reload', async
   const name = `Matrix ${randomUUID()}`;
   await page.addInitScript(() => localStorage.setItem('wyl:lifetime', JSON.stringify(3600000)));
   await page.goto('./');
-  await page.getByRole('button', { name: 'Join the leaderboard' }).click();
+  await page.getByRole('button', { name: 'Claim your certificate' }).click();
   await page.getByLabel('Certificate name').fill(name);
   await page.getByRole('button', { name: 'Generate my certificate' }).click();
   await expect(page.getByRole('img', { name: /preview of your personalised certificate/i })).toBeVisible();
