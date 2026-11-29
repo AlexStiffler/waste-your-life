@@ -3,6 +3,7 @@ const cell = 18;
 const frameInterval = 1000 / 24;
 
 export function mountMatrixRain(canvas, button) {
+  const background = canvas.parentElement;
   const context = canvas.getContext('2d');
   if (!context) return;
 
@@ -71,6 +72,19 @@ export function mountMatrixRain(canvas, button) {
       frame = requestAnimationFrame(animate);
     }
   }
+
+  function clearGlow() { background.removeAttribute('data-glow'); }
+
+  window.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    background.style.setProperty('--pointer-x', `${event.clientX}px`);
+    background.style.setProperty('--pointer-y', `${event.clientY}px`);
+    background.setAttribute('data-glow', '');
+  }, { passive: true });
+  window.addEventListener('pointerout', (event) => {
+    if (!event.relatedTarget) clearGlow();
+  });
+  window.addEventListener('blur', clearGlow);
 
   new ResizeObserver(resize).observe(canvas);
   button.addEventListener('click', () => { paused = !paused; updateMotion(); });

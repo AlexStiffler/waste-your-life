@@ -47,6 +47,7 @@ test('responsive layout, keyboard navigation and local utilities', async ({ page
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Waste Your Life home' })).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Waste your life in this Matrix.' })).toBeVisible();
+  await expect(page.locator('.hero #personal-timer')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Corporate mode' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Call it a day' })).toHaveCount(0);
   await expect(page.getByText('2 / 10 unlocked')).toBeVisible();

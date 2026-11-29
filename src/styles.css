@@ -53,7 +53,7 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
 .top-link { color: var(--muted); font-size: .79rem; }
 .top-link:hover { color: var(--accent); }
 
-.hero { min-height: calc(100svh - 4.25rem); padding-block: 6rem 4rem; }
+.hero { min-height: calc(100svh - 4.25rem); padding-block: clamp(4rem, 8vh, 6rem) 3rem; }
 .intro { width: min(100%, 54rem); }
 .intro h1 {
   font-weight: 700;
@@ -107,6 +107,18 @@ svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-widt
   inset: 0;
   background: radial-gradient(ellipse at center, #0a100de8 0%, #0a100dbd 36%, #0a100d38 100%);
 }
+.matrix-background::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle 260px at var(--pointer-x, 50%) var(--pointer-y, 50%),
+    #87b99355, #6295742b 45%, transparent 100%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+.matrix-background[data-glow]::before { opacity: 1; }
 body { isolation: isolate; }
 .motion-control, .icon-button {
   display: inline-flex;
@@ -124,8 +136,7 @@ body { isolation: isolate; }
 }
 .motion-control:hover, .icon-button:hover { color: var(--accent); border-color: #488659; }
 
-.readouts { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
-.world, .personal {
+.world {
   min-width: 0;
   padding: clamp(17px, 2.1vw, 27px);
   border: 1px solid var(--line);
@@ -133,7 +144,7 @@ body { isolation: isolate; }
   background: linear-gradient(140deg, #19221a, #121713 66%);
   container-type: inline-size;
 }
-.personal { background: linear-gradient(140deg, #171e19, #111512 71%); }
+.personal { margin: 0 auto 1.5rem; }
 .world h2, .personal h2 {
   color: var(--muted);
   margin-bottom: .43rem;
@@ -163,8 +174,8 @@ body { isolation: isolate; }
 .meta-divider { color: var(--quiet); }
 .personal-timer {
   margin-block: .1rem .38rem;
-  color: var(--fg);
-  font: 580 clamp(2rem, 9cqw, 3.3rem)/1.15 var(--font-mono);
+  color: var(--accent);
+  font: 610 clamp(2.5rem, 8vw, 5.2rem)/1.15 var(--font-mono);
   letter-spacing: -.08em;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -247,9 +258,6 @@ dialog button:not(.primary-button, .icon-button, .text-button):hover { border-co
 .milestones li { padding: .7rem 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: .6rem; }
 .milestones span { color: var(--muted); text-align: end; }
 
-@media (max-width: 760px) {
-  .readouts { grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 370px) {
   .wordmark, .top-link { font-size: .67rem; }
   .wordmark { gap: .46rem; }

@@ -46,6 +46,13 @@
         <p class="hero-description mb-4">The Matrix is running.</p>
         <h1 id="title">Waste your life <span>in this Matrix.</span></h1>
         <p class="tagline mb-7 mt-6">Track your lifetime in the simulation and unlock character milestones.</p>
+        <section class="personal" aria-labelledby="personal-label">
+          <h2 id="personal-label">Time in this session</h2>
+          <div id="personal-timer" class="personal-timer" role="timer" aria-live="off" aria-labelledby="personal-label">00:00:00</div>
+          <p id="quip" class="quip">You could be doing something meaningful right now.</p>
+          <p id="timing-status" class="notice" role="status" hidden></p>
+          <p id="lifetime" class="lifetime">Lifetime on this browser <span id="lifetime-value">00:00:00</span></p>
+        </section>
         <button id="claim" data-claim class="primary-button inline-flex items-center gap-2.5" type="button">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 16H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7M7 8h9m-9 4h4"/><circle cx="17" cy="15.5" r="3"/><path d="M15 18V22l2-1 2 1v-4"/></svg>
           Claim your certificate
@@ -59,7 +66,7 @@
       </div>
     </section>
 
-    <div class="shell readouts grid gap-3.5">
+    <div class="shell">
       <section class="world" aria-labelledby="world-label">
         <div class="world-inner">
           <h2 id="world-label">Total lifetime time on the board</h2>
@@ -71,14 +78,6 @@
           </div>
           <div class="world-meta"><span id="active">Waiting for lifetime rankings</span></div>
         </div>
-      </section>
-
-      <section class="personal" aria-labelledby="personal-label">
-        <h2 id="personal-label">Time in this session</h2>
-        <div id="personal-timer" class="personal-timer" role="timer" aria-live="off" aria-labelledby="personal-label">00:00:00</div>
-        <p id="quip" class="quip">You could be doing something meaningful right now.</p>
-        <p id="timing-status" class="notice" role="status" hidden></p>
-        <p id="lifetime" class="lifetime">Lifetime on this browser <span id="lifetime-value">00:00:00</span></p>
       </section>
     </div>
 
