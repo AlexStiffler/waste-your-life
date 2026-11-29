@@ -53,7 +53,12 @@ jobs:
           VITE_CERTIFICATE_API: https://waste-your-life-matrix.alkalipig32.chatgpt.site/waste-your-life/api/
       - uses: actions/upload-pages-artifact@v4
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: dist
           retention-days: 1
+      - name: Allow the Pages artifact index to update
+        run: sleep 15
       - uses: actions/deploy-pages@v4
         id: deploy
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
