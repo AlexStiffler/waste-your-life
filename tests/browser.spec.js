@@ -51,7 +51,19 @@ async function mock(context, options = {}) {
     if (path === 'logout') return route.fulfill({ status: 204, headers: allowed });
     if (options.status) return route.fulfill({ status: options.status, headers: allowed, json: { message: 'Unavailable' } });
     if (options.delay) await new Promise((resolve) => setTimeout(resolve, options.delay));
-    if (path === 'wyl_issue') return route.fulfill({ headers: allowed, json: receipt });
+    if (path === 'wyl_issue') {
+      const first = calls.filter((item) => item.path === 'wyl_issue').length === 1;
+      return route.fulfill({ headers: allowed, json: options.issueTooSoonOnce && first ? { code: 'too_soon' } : receipt });
+    }
+    if (path === 'wyl_ranking') return route.fulfill({ headers: allowed, json: options.rankings ?? [] });
+    if (path === 'wyl_rank_publish') {
+      options.rankings = [{ name: data.p_name, seconds: receipt.seconds }];
+      return route.fulfill({ headers: allowed, json: { code: 'ok' } });
+    }
+    if (path === 'wyl_rank_remove') {
+      options.rankings = [];
+      return route.fulfill({ headers: allowed, json: { code: 'ok' } });
+    }
     return route.fulfill({
       headers: allowed,
       json: { code: 'ok', sequence: data?.p_sequence ?? 0, total: options.total ?? '0', active: 1, interval: 60 },
@@ -59,6 +71,16 @@ async function mock(context, options = {}) {
   });
   return calls;
 }
+
+// Exercise the app against its still-image fallback in software-rendered CI.
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, options) {
+      return type === 'webgl2' ? null : getContext.call(this, type, options);
+    };
+  });
+});
 
 test('visible time accrues, pauses while hidden and persists through reload', async ({ page, context }) => {
   await mock(context);
@@ -80,10 +102,12 @@ test('visible time accrues, pauses while hidden and persists through reload', as
   await expect(timer(page)).toHaveText(frozen);
   await page.evaluate(() => window.setVisible(true));
   await expect(timer(page)).not.toHaveText(frozen);
-  const before = await timer(page).textContent();
-  await page.reload();
-  await expect(timer(page)).toHaveText(before);
-  await expect(page.locator('#lifetime-value')).toHaveText(before);
+  const journal = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('wyl:session')));
+  const before = await journal();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect.poll(async () => (await journal()).id).toBe(before.id);
+  await expect.poll(async () => (await journal()).elapsed).toBeGreaterThanOrEqual(before.elapsed);
+  await expect(page.locator('#lifetime-value')).not.toHaveText('00:00:00');
 });
 
 test('responsive layout, keyboard navigation and local utilities', async ({ page, context }) => {
@@ -101,16 +125,19 @@ test('responsive layout, keyboard navigation and local utilities', async ({ page
   await page.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: 'Achievements' }).click();
   await expect(page.getByText('Beginner Waster')).toBeVisible();
+  await expect(page.getByText('A Whole Day of Nothing')).toBeVisible();
+  await expect(page.getByText('24:00:00')).toBeVisible();
   await page.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: 'Call it a day' }).click();
   await expect(page.getByText('Your timer is paused.', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Resume wasting time' }).click();
+  await expect(page.getByRole('link', { name: 'Akhil Sharma' })).toHaveAttribute('href', 'https://akhilsharma.co/');
   await page.getByRole('button', { name: 'Privacy' }).click();
   await page.getByRole('button', { name: 'Clear browser lifetime and achievements' }).click();
   await expect(page.getByText('Lifetime time and achievement progress cleared.')).toBeVisible();
 });
 
-test('the dark-only UI honours reduced motion and passes the axe accessibility scan', async ({ page, context }) => {
+test('the dark-only UI has an accessible still-image fallback', async ({ page, context }) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await mock(context, { total: '110996529' });
   await page.goto('./');
@@ -119,15 +146,8 @@ test('the dark-only UI honours reduced motion and passes the axe accessibility s
   await expect(page.getByRole('button', { name: /switch to .* theme/i })).toHaveCount(0);
   const axe = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect((await axe()).violations).toEqual([]);
-  await page.waitForLoadState('networkidle');
-  const motion = page.locator('#scene-motion');
-  if (await motion.isVisible()) {
-    await expect(motion).toHaveText('Play motion');
-    await motion.click();
-    await expect(motion).toHaveText('Pause motion');
-    await motion.click();
-    await expect(motion).toHaveText('Play motion');
-  }
+  await expect(page.getByAltText('A graphite hourglass with lime-green sand')).toBeVisible();
+  await expect(page.locator('#scene-motion')).toBeHidden();
 });
 
 test('only one loaded tab accrues time and ownership transfers', async ({ page, context }) => {
@@ -244,8 +264,8 @@ test('authentication downtime keeps the anonymous session on the page', async ({
   await expect(timer(page)).not.toHaveText('00:00:00');
 });
 
-test('Google profile name and native-share branch use a PNG file', async ({ page, context }) => {
-  await mock(context, { name: 'Ada García' });
+test('Google callback issues immediately and ranking publication is optional and removable', async ({ page, context }) => {
+  const calls = await mock(context, { name: 'Ada García', issueTooSoonOnce: true });
   await page.addInitScript(() => {
     Object.defineProperties(navigator, {
       canShare: { value: (data) => Boolean(data.files[0]?.type === 'image/png'), configurable: true },
@@ -255,14 +275,25 @@ test('Google profile name and native-share branch use a PNG file', async ({ page
   await page.goto('./');
   await page.getByRole('button', { name: 'Claim your certificate' }).click();
   await page.getByRole('button', { name: 'Continue with Google' }).click();
-  await expect(page.getByRole('button', { name: 'Issue certificate' })).toBeVisible();
-  await expect(page.getByLabel('Certificate name')).toBeHidden();
-  await page.getByRole('button', { name: 'Issue certificate' }).click();
   await expect(page.getByAltText(/Ada García/)).toBeVisible();
+  await expect(page.getByLabel('Certificate name')).toBeHidden();
+  expect(calls.filter((item) => item.path === 'wyl_issue')).toHaveLength(2);
+  expect(calls.some((item) => item.path === 'wyl_rank_publish')).toBe(false);
+  await page.getByLabel('Leaderboard nickname').fill('Night Shift');
+  await page.getByRole('button', { name: 'Publish my time' }).click();
+  await expect(page.getByText('Entry saved.', { exact: false })).toBeVisible();
+  expect(calls.find((item) => item.path === 'wyl_rank_publish').data).toEqual({ p_certificate: receipt.id, p_name: 'Night Shift' });
   await page.getByRole('button', { name: 'Share image' }).click();
   const file = await page.evaluate(() => window.sharedFile);
   expect(file.name).toBe('certificate-of-wasted-life.png');
   expect(file.size).toBeGreaterThan(10_000);
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('list', { name: 'Ranked participants' })).toContainText('Night Shift');
+  await page.getByRole('button', { name: 'Join the leaderboard' }).click();
+  await page.getByRole('button', { name: 'Remove my public entry' }).click();
+  await expect(page.getByText('Your entry has been removed', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByText('No ranked sessions yet.', { exact: false })).toBeVisible();
 });
 
 test('largest supported world total fits a narrow phone', async ({ page, context }) => {

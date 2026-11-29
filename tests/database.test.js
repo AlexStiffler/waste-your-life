@@ -9,6 +9,7 @@ let db;
 let run;
 let exec;
 const migration = await readFile(new URL('../supabase/migrations/202611290001_core.sql', import.meta.url), 'utf8');
+const rankingMigration = await readFile(new URL('../supabase/migrations/202611290003_leaderboard.sql', import.meta.url), 'utf8');
 const fixture = `
   do $$ begin create role anon; exception when duplicate_object then null; end $$;
   do $$ begin create role authenticated; exception when duplicate_object then null; end $$;
@@ -35,6 +36,7 @@ before(async () => {
   }
   await exec(fixture);
   await exec(migration);
+  await exec(rankingMigration);
 });
 
 after(async () => { await (connectionString ? db?.end() : db?.close()); });
@@ -156,6 +158,53 @@ test('database, anonymous validation, privacy and retention', async (suite) => {
       if (connectionString) client.release();
     }
   });
+  await suite.test('leaderboard uses owned certificates, keeps a best score and exposes only the top ten', async () => {
+    const owner = crypto.randomUUID();
+    const other = crypto.randomUUID();
+    await run('insert into auth.users (id) values ($1), ($2)', [owner, other]);
+    const issueReceipt = async (user, seconds) => {
+      const result = await run(
+        `insert into wyl_private.certificates (owner_id, session_id, request_id, validated_duration_seconds, issued_at)
+         values ($1, gen_random_uuid(), gen_random_uuid(), $2, now()) returning certificate_id`, [user, seconds],
+      );
+      return result.rows[0].certificate_id;
+    };
+    const best = await issueReceipt(owner, 1200);
+    const shorter = await issueReceipt(owner, 60);
+    const someoneElses = await issueReceipt(other, 90000);
+    const client = connectionString ? await db.connect() : db;
+    const query = client.query.bind(client);
+    try {
+      await query('set role anon');
+      await assert.rejects(() => call('wyl_rank_publish', [best, 'Orbit'], query), /permission denied/i);
+      assert.deepEqual(await call('wyl_ranking', [], query), []);
+      await query('set role authenticated');
+      assert.equal((await call('wyl_rank_remove', [], query)).code, 'unauthenticated');
+      await query("select set_config('request.jwt.claim.sub', $1, false)", [owner]);
+      await query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ app_metadata: { provider: 'google' } })]);
+      assert.equal((await call('wyl_rank_publish', [someoneElses, 'Orbit'], query)).code, 'invalid_certificate');
+      assert.equal((await call('wyl_rank_publish', [best, 'mail@example.invalid'], query)).code, 'invalid_name');
+      assert.equal((await call('wyl_rank_publish', [best, 'Clock Witch'], query)).code, 'ok');
+      assert.equal((await call('wyl_rank_publish', [shorter, 'Night Shift'], query)).code, 'ok');
+      assert.deepEqual(await call('wyl_ranking', [], query), [{ name: 'Night Shift', seconds: 1200 }]);
+      assert.equal((await call('wyl_rank_remove', [], query)).code, 'ok');
+      assert.deepEqual(await call('wyl_ranking', [], query), []);
+    } finally {
+      await query("select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false)");
+      await query('reset role');
+      if (connectionString) client.release();
+    }
+    await run(`with users as (insert into auth.users (id)
+      select gen_random_uuid() from generate_series(1,12) returning id),
+      entries as (select id, row_number() over (order by id) as seconds from users)
+      insert into wyl_private.leaderboard
+      select id, 'Clock ' || seconds, seconds, now() from entries`);
+    await run("update wyl_private.leaderboard set achieved_at = now() - interval '91 days' where duration_seconds = 12");
+    const standings = await call('wyl_ranking');
+    assert.equal(standings.length, 10);
+    assert.deepEqual(standings[0], { name: 'Clock 11', seconds: 11 });
+    assert.deepEqual(standings[9], { name: 'Clock 2', seconds: 2 });
+  });
   await suite.test('expires active sessions, purges rows and keeps durable totals during pause', async () => {
     await start(expired);
     await offset(expired, 86402);
@@ -173,6 +222,7 @@ test('database, anonymous validation, privacy and retention', async (suite) => {
     );
     await run("update wyl_private.certificates set issued_at = now() - interval '31 days'");
     await run('select wyl_private.purge()');
+    assert.equal((await run("select count(*)::int as n from wyl_private.leaderboard where achieved_at < now() - interval '90 days'")).rows[0].n, 0);
     assert.equal((await run('select count(*)::int as n from wyl_private.visitor_sessions where browser_id = $1', [expired[0]])).rows[0].n, 0);
     assert.equal((await run('select count(*)::int as n from wyl_private.certificates')).rows[0].n, 0);
     assert.equal((await run('select id from auth.users where id in ($1, $2)', [inactiveGoogleUser, inactiveNonGoogleUser])).rows[0].id, inactiveNonGoogleUser);

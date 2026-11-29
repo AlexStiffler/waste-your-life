@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#080708">
+  <meta name="theme-color" content="#0b0d0c">
   <meta name="color-scheme" content="dark">
   <title>Waste Your Life — The World's Most Unproductive Website</title>
   <meta name="description" content="Join humanity in achieving absolutely nothing. Watch the world's collective wasted time grow and claim your personalised Certificate of Wasted Life.">
@@ -25,38 +25,46 @@
 </head>
 <body>
   <header class="top-bar">
-    <div class="top-inner">
-      <a class="wordmark" href="./" aria-label="Waste Your Life home">
+    <div class="shell flex min-h-17 items-center justify-between gap-3">
+      <a class="wordmark inline-flex items-center gap-3" href="./" aria-label="Waste Your Life home">
         <span class="brand-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12M6 20h12M8 4v3c0 2 1 3 4 5-3 2-4 3-4 5v3m8-16v3c0 2-1 3-4 5 3 2 4 3 4 5v3M10 17h4"/></svg></span>
-        WASTE YOUR LIFE<span class="wordmark-period">.</span>
+        WASTE YOUR LIFE
       </a>
-      <button id="scene-motion" class="motion-control" type="button" hidden>
-        <svg class="motion-pause" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>
-        <svg class="motion-play" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></svg>
-        <span id="motion-label">Pause motion</span>
-      </button>
+      <a class="top-link inline-flex min-h-11 items-center gap-2 font-mono" href="#leaderboard">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20h16M6 17v-6m6 6V4m6 13V8"/></svg>
+        Leaderboard
+      </a>
     </div>
   </header>
   <main id="main">
-    <section class="hero" aria-labelledby="title">
-      <div id="scene" class="scene" aria-hidden="true">
-        <img id="black-hole" class="orbital-art" src="%BASE_URL%black-hole-1536.webp"
-          srcset="%BASE_URL%black-hole-768.webp 768w, %BASE_URL%black-hole-1536.webp 1536w"
-          sizes="(max-width: 760px) 650px, (max-width: 1375px) 80vw, 1100px"
-          width="1536" height="1024" fetchpriority="high" alt="">
-        <canvas id="space-canvas"></canvas>
+    <section class="shell hero grid items-center gap-8 lg:gap-12" aria-labelledby="title">
+      <div class="intro min-w-0">
+        <p class="hero-description mb-4">The world’s most unproductive website.</p>
+        <h1 id="title">Waste your<br><span>life.</span></h1>
+        <p class="tagline mb-7 mt-6">Every second counts. Unfortunately.</p>
+        <button id="claim" data-claim class="primary-button inline-flex items-center gap-2.5" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 16H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7M7 8h9m-9 4h4"/><circle cx="17" cy="15.5" r="3"/><path d="M15 18V22l2-1 2 1v-4"/></svg>
+          Claim your certificate
+        </button>
       </div>
-      <div class="shell hero-inner">
-        <div class="intro">
-          <h1 id="title">Waste your<br>life<span>.</span></h1>
-          <p class="tagline">Every second counts. Unfortunately.</p>
-          <p class="hero-description">The world’s most unproductive website.</p>
-          <button id="claim" class="primary-button" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 16H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7M7 8h9m-9 4h4"/><circle cx="17" cy="15" r="3"/><path d="M15 17.5V22l2-1 2 1v-4.5"/></svg> Claim your certificate</button>
+      <div id="scene" class="viewer relative isolate min-w-0 overflow-hidden rounded-2xl">
+        <img id="hourglass-still" class="viewer-art absolute inset-0 h-full w-full object-cover" src="%BASE_URL%hourglass-1200.webp"
+          srcset="%BASE_URL%hourglass-720.webp 720w, %BASE_URL%hourglass-1200.webp 1200w"
+          sizes="(max-width: 760px) 95vw, 660px" width="1200" height="800" fetchpriority="high" alt="A graphite hourglass with lime-green sand">
+        <canvas id="hourglass-canvas" class="absolute inset-0 h-full w-full" aria-label="Interactive 3D hourglass" aria-describedby="scene-hint" tabindex="0" hidden></canvas>
+        <div id="scene-controls" class="viewer-controls absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 px-3 py-3 sm:px-4" hidden>
+          <p id="scene-hint" class="font-mono">Drag or use arrow keys to rotate</p>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="scene-reset" class="motion-control" type="button" aria-label="Reset view" title="Reset view">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 .7 6m-.7-6V4m0 6h6"/></svg>
+            </button>
+
+          </div>
         </div>
       </div>
     </section>
 
-    <div class="shell readouts">
+    <div class="shell readouts grid gap-3.5">
       <section class="world" aria-labelledby="world-label">
         <div class="world-inner">
           <h2 id="world-label">Total time wasted by humanity</h2>
@@ -78,6 +86,25 @@
         <p id="lifetime" class="lifetime">Lifetime on this browser <span id="lifetime-value">00:00:00</span></p>
       </section>
     </div>
+
+    <section id="leaderboard" class="shell leaderboard scroll-mt-5" aria-labelledby="leaderboard-title">
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-4 sm:mb-7">
+        <div>
+          <h2 id="leaderboard-title">Top 10<span>.</span></h2>
+          <p class="ranking-intro mt-2">The longest verified sessions in the last 90 days.</p>
+        </div>
+        <button class="secondary-button" type="button" data-claim>Join the leaderboard</button>
+      </div>
+      <div class="rankings rounded-xl">
+        <div class="ranking-row ranking-heading grid items-center gap-3 px-4 font-mono sm:px-6" aria-hidden="true">
+          <span>Rank</span><span>Name</span><span>Time</span>
+        </div>
+        <ol id="ranking-results" class="m-0 list-none p-0" aria-label="Ranked participants"></ol>
+        <p id="ranking-status" class="ranking-status px-4 py-7 sm:px-6" role="status">
+          The leaderboard is offline while global tracking is being set up.
+        </p>
+      </div>
+    </section>
   </main>
   <footer class="footer shell">
     <p>No purpose. No productivity. No refunds.</p>
@@ -85,7 +112,15 @@
       <button type="button" data-open="achievements"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m8 12-2 8 6-3 6 3-2-8"/></svg> Achievements</button>
       <button type="button" data-open="corporate"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12c5 3 13 3 18 0m-9 0v3"/></svg> Corporate mode</button>
       <button type="button" data-open="exit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 4H5v16h6m-2-8h11m-4-4 4 4-4 4"/></svg> Call it a day</button>
+      <button id="scene-motion" class="motion-control" type="button" hidden>
+        <svg class="motion-pause" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>
+        <svg class="motion-play" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></svg>
+        <span id="motion-label">Pause motion</span>
+      </button>
       <button type="button" data-open="privacy">Privacy</button>
+    </div>
+    <div class="footer-credit w-full pt-3">
+      <a href="https://akhilsharma.co/">Akhil Sharma</a>
     </div>
   </footer>
 
@@ -124,6 +159,17 @@
       <button id="copy" type="button">Copy site link</button>
     </div>
     <label id="copy-fallback" hidden>Site link<input id="share-url" readonly></label>
+    <section id="rank-controls" class="ranking-account mt-5 pt-4" aria-labelledby="rank-account-title" hidden>
+      <h3 id="rank-account-title" class="text-base font-bold">Public leaderboard</h3>
+      <form id="rank-publish" autocomplete="off" hidden>
+        <p>Publish this verified time with a public nickname of your choice.</p>
+        <label for="rank-alias">Leaderboard nickname</label>
+        <input id="rank-alias" class="w-full" minlength="2" maxlength="40" required>
+        <button id="rank-submit" class="mt-2" type="submit">Publish my time</button>
+      </form>
+      <button id="rank-remove" class="text-button" type="button">Remove my public entry</button>
+      <p id="rank-status" class="ranking-feedback" role="status"></p>
+    </section>
     <button id="signout" class="text-button" type="button" hidden>Sign out</button>
   </dialog>
 
@@ -139,7 +185,7 @@
     <p>We count eligible visible-session time. Browser visibility can’t tell us whether anyone is looking at the screen.</p>
     <p>Supabase receives a random browser and session identifier, a session credential, contribution intervals and server timestamps. The database keeps session records for about 24 hours and retains aggregate totals. The activity estimate counts visible sessions heard from within 180 seconds.</p>
     <p>This browser stores lifetime time, milestones and the last confirmed global figures locally. Corporate mode keeps salary in memory. There are no advertising trackers.</p>
-    <p>Google sign-in is used for personalised certificates. Supabase Auth keeps your Google identity and profile while your account is in use and removes inactive accounts after about 180 days without a sign-in and with no recent certificate. The app uses the display name and does not access Gmail, contacts, Drive or Calendar. Recipient names and certificate files stay in the browser unless you choose to share them. Certificate IDs, account IDs, durations and dates are kept for about 30 days. Certificates are fictional and carry no accreditation.</p>
+    <p>Google sign-in is used for personalised certificates. Supabase Auth keeps your Google identity and profile while your account is in use and removes inactive accounts after about 180 days without a sign-in and with no recent certificate. The app uses the display name and does not access Gmail, contacts, Drive or Calendar. Recipient names and certificate files stay in the browser unless you choose to share them. Certificate IDs, account IDs, durations and dates are kept for about 30 days. If you join the public leaderboard, your chosen nickname and best verified time can appear for up to 90 days. You can remove your entry after signing in. Certificates are fictional and carry no accreditation.</p>
     <p>GitHub Pages serves the site, Supabase handles data and authentication, and Google verifies the sign-in. See the repository privacy notice for deletion requests.</p>
     <button id="clear-local" type="button">Clear browser lifetime and achievements</button>
     <p id="privacy-status" role="status"></p>

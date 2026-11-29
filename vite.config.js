@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
 import { validBackend } from './src/config-validation.js';
 
 export default defineConfig(({ mode }) => {
@@ -10,6 +11,7 @@ export default defineConfig(({ mode }) => {
   }
   return {
     base: '/waste-your-life/',
+    plugins: [tailwindcss()],
     build: { target: ['chrome107', 'edge107', 'firefox104', 'safari16'] },
   };
 });

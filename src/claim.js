@@ -5,8 +5,9 @@ import { cleanName, validReceipt } from './receipt.js';
 
 const byId = (id) => document.getElementById(id);
 const authStorageKey = 'wyl-auth';
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export async function setupClaim({ sync, journal, tab, persist, eligible, returning }) {
+export async function setupClaim({ sync, journal, tab, persist, eligible, returning, refreshLeaderboard }) {
   const status = byId('certificate-status');
   const google = byId('google');
   const form = byId('certificate-form');
@@ -35,6 +36,7 @@ export async function setupClaim({ sync, journal, tab, persist, eligible, return
     form.hidden = !session || Boolean(image);
     byId('name-label').hidden = Boolean(recipient);
     name.required = !recipient;
+    byId('rank-controls').hidden = !session;
     if (recipient) name.value = '';
   }
 
@@ -47,6 +49,9 @@ export async function setupClaim({ sync, journal, tab, persist, eligible, return
     byId('certificate-actions').hidden = true;
     byId('copy-fallback').hidden = true;
     name.value = '';
+    byId('rank-publish').hidden = true;
+    byId('rank-alias').value = '';
+    byId('rank-status').textContent = '';
   }
 
   const query = new URLSearchParams(location.search);
@@ -114,8 +119,17 @@ export async function setupClaim({ sync, journal, tab, persist, eligible, return
     }
   });
 
-  form.addEventListener('submit', async (event) => {
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
+    void issueCertificate();
+  });
+
+  async function issueCertificate(automatic = false) {
+    if (issue.disabled || image || !session) return;
+    if (automatic && !eligible()) {
+      for (let attempt = 0; attempt < 8 && !eligible() && !document.hidden; attempt += 1) await pause(250);
+    }
+    if (issue.disabled || image || !session) return;
     if (!eligible()) {
       status.textContent = 'Use the tab that is currently timing your session to claim its certificate.';
       return;
@@ -135,12 +149,19 @@ export async function setupClaim({ sync, journal, tab, persist, eligible, return
         status.textContent = 'Your sign-in expired. Sign in again to claim your certificate.';
         return;
       }
-      const flushed = await sync.sync({ urgent: true });
+      let flushed = await sync.sync({ urgent: true });
       journal.issueKey ??= crypto.randomUUID();
       persist();
-      const receipt = await rpc('wyl_issue', { ...sync.credentials(), p_request: journal.issueKey }, {
+      const getReceipt = () => rpc('wyl_issue', { ...sync.credentials(), p_request: journal.issueKey }, {
         token: data.session.access_token,
       });
+      let receipt = await getReceipt();
+      if (automatic && receipt.code === 'too_soon' && eligible()) {
+        await pause(1200);
+        if (!eligible() || session?.user.id !== data.session.user.id) return;
+        flushed = await sync.sync({ urgent: true });
+        receipt = await getReceipt();
+      }
       if (receipt.code !== 'ok' || !validReceipt(receipt)) {
         status.textContent = {
           too_soon: 'There is no validated time yet. Try again in a few seconds.',
@@ -156,7 +177,7 @@ export async function setupClaim({ sync, journal, tab, persist, eligible, return
       // A sign-out may have completed while the receipt or image was rendering.
       if (session?.user.id !== data.session.user.id) return;
       resetPreview();
-      image = { canvas, png };
+      image = { canvas, png, receipt };
       journal.issueKey = null;
       persist();
       objectUrl = URL.createObjectURL(png);
@@ -165,6 +186,7 @@ export async function setupClaim({ sync, journal, tab, persist, eligible, return
       preview.hidden = false;
       form.hidden = true;
       byId('certificate-actions').hidden = false;
+      byId('rank-publish').hidden = false;
       try {
         byId('share').hidden = !navigator.canShare?.({ files: [shareFile()] });
       } catch { byId('share').hidden = true; }
@@ -178,7 +200,44 @@ export async function setupClaim({ sync, journal, tab, persist, eligible, return
     } finally {
       issue.disabled = false;
     }
-  });
+  }
+
+  const rankForm = byId('rank-publish');
+  const rankButton = byId('rank-submit');
+  const rankRemove = byId('rank-remove');
+  const rankStatus = byId('rank-status');
+
+  async function updateRanking(publish) {
+    if (!session || rankButton.disabled || rankRemove.disabled || (publish && !image)) return;
+    const alias = cleanName(byId('rank-alias').value);
+    if (publish && (Array.from(alias).length < 2 || Array.from(alias).length > 40 || alias.includes('@'))) {
+      rankStatus.textContent = 'Use a public name of 2–40 characters without an email address.';
+      return;
+    }
+    rankButton.disabled = rankRemove.disabled = true;
+    rankStatus.textContent = publish ? 'Publishing your entry…' : 'Removing your entry…';
+    try {
+      const { data, error } = await auth.getSession();
+      if (error || !data.session) throw new Error('Session expired.');
+      const result = await rpc(publish ? 'wyl_rank_publish' : 'wyl_rank_remove',
+        publish ? { p_certificate: image.receipt.id, p_name: alias } : {},
+        { token: data.session.access_token });
+      if (result.code !== 'ok') throw new Error('Ranking update rejected.');
+      rankStatus.textContent = publish
+        ? 'Entry saved. The board shows the 10 longest sessions.'
+        : 'Your entry has been removed from the public leaderboard.';
+      await refreshLeaderboard();
+    } catch {
+      rankStatus.textContent = 'The leaderboard could not be updated. Try again.';
+    } finally {
+      rankButton.disabled = rankRemove.disabled = false;
+    }
+  }
+
+  rankForm.addEventListener('submit', (event) => { event.preventDefault(); void updateRanking(true); });
+  rankRemove.addEventListener('click', () => void updateRanking(false));
+
+  if (recipient && !callbackError) void issueCertificate(true);
 
   function shareFile() {
     return new File([image.png], 'certificate-of-wasted-life.png', { type: 'image/png' });

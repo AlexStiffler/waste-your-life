@@ -4,6 +4,7 @@ import { storageFor, browserIdentity, getJournal, validMilliseconds } from './st
 import { coordinate } from './coordination.js';
 import { configured, rpc } from './api.js';
 import { readGlobal, SessionSync } from './sync.js';
+import { mountLeaderboard } from './leaderboard.js';
 
 const byId = (id) => document.getElementById(id);
 const local = storageFor(() => localStorage);
@@ -96,6 +97,8 @@ const coordinator = coordinate(local, (ownership) => {
 const milestones = [
   [60, 'Beginner Waster'], [300, 'Certified Procrastinator'], [900, 'Corporate Professional'],
   [1800, 'Master of Nothing'], [3600, 'Legendary Time Waster'], [18000, 'Existential Crisis'],
+  [28800, 'Full-Time Procrastinator'], [43200, 'Half-Day Specialist'],
+  [64800, 'Clockwork Holdout'], [86400, 'A Whole Day of Nothing'],
 ];
 const { milestones: special, ...categories } = messages;
 const regular = Object.values(categories);
@@ -243,6 +246,10 @@ byId('clear-local').addEventListener('click', () => {
   byId('privacy-status').textContent = 'Lifetime time and achievement progress cleared.';
 });
 
+const refreshLeaderboard = mountLeaderboard({
+  section: byId('leaderboard'), results: byId('ranking-results'), status: byId('ranking-status'),
+});
+
 async function claim() {
   const dialog = byId('certificate');
   if (!dialog.open) dialog.showModal();
@@ -260,7 +267,7 @@ async function claim() {
     if (!syncLoad) {
       byId('google').disabled = true;
       syncLoad = import('./claim.js').then(({ setupClaim }) => setupClaim({
-        sync, journal, tab, persist: () => persist(true), eligible: () => owns && eligible(), returning,
+        sync, journal, tab, persist: () => persist(true), eligible: () => owns && eligible(), returning, refreshLeaderboard,
       })).catch((error) => { syncLoad = null; throw error; })
         .finally(() => { byId('google').disabled = false; });
     }
@@ -269,18 +276,30 @@ async function claim() {
     byId('certificate-status').textContent = 'Google sign-in is temporarily unavailable. Try again later.';
   }
 }
-byId('claim').addEventListener('click', () => void claim());
+for (const button of document.querySelectorAll('[data-claim]')) {
+  button.addEventListener('click', () => void claim());
+}
 visibility();
 if (sync && !latestGlobal && !eligible()) void sync.readOnly();
 if (returning) void claim();
 
-// Start the decorative scene after the timer and controls are ready.
+// Load the renderer after the timer, controls and still image are available.
 function loadScene() {
-  void import('./space-scene.js').then(({ mountSpaceScene }) => mountSpaceScene({
-    scene: byId('scene'), artwork: byId('black-hole'), canvas: byId('space-canvas'),
-    button: byId('scene-motion'), label: byId('motion-label'), storage: local,
+  const canvas = byId('hourglass-canvas');
+  const context = canvas.getContext('webgl2', {
+    alpha: true, antialias: true, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true,
+  });
+  if (!context || context.isContextLost()) return;
+  void import('./hourglass.js').then(({ mountHourglass }) => mountHourglass({
+    viewer: byId('scene'), canvas, context, controls: byId('scene-controls'),
+    motion: byId('scene-motion'), reset: byId('scene-reset'), label: byId('motion-label'), storage: local,
   })).catch(() => { /* The still artwork remains available. */ });
 }
 
-if (document.readyState === 'complete') loadScene();
-else window.addEventListener('load', loadScene, { once: true });
+function scheduleScene() {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(loadScene, { timeout: 1800 });
+  else setTimeout(loadScene, 100);
+}
+
+if (document.readyState === 'complete') scheduleScene();
+else window.addEventListener('load', scheduleScene, { once: true });
