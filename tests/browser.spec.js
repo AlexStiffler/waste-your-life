@@ -57,7 +57,7 @@ test('responsive layout, keyboard navigation and local utilities', async ({ page
   await expect(page.getByText('Neo', { exact: true })).toBeVisible();
   await expect(page.getByText('48:00:00')).toBeVisible();
   await page.getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByRole('link', { name: 'Akhil Sharma' })).toHaveAttribute('href', 'https://akhilsharma.co/');
+  await expect(page.getByRole('link', { name: /Buy me a pizza/ })).toHaveAttribute('href', 'https://buymeacoffee.com/alexawesome');
   await expect(page.locator('footer').getByRole('button', { name: 'Privacy' })).toHaveCount(0);
 });
 
