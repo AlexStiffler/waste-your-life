@@ -3,16 +3,16 @@ import { formatDuration } from './timer.js';
 
 // Fictional rivals only. Keep certificates and global totals tied to real sessions.
 const rivals = [
-  ['Gemini-bot', 99, 59, 59],
-  ['Claude-bot', 88, 8, 8],
-  ['ChatGPT-bot', 77, 7, 7],
-  ['DeepSeek-bot', 64, 0, 1],
-  ['Copilot-bot', 55, 55, 55],
-  ['Perplexity-bot', 48, 0, 42],
-  ['Grok-bot', 42, 42, 42],
-  ['LeChat-bot', 36, 9, 9],
-  ['Qwen-bot', 31, 41, 59],
-  ['MetaAI-bot', 24, 0, 1],
+  ['Gemini-bot', 67, 7, 14],
+  ['Claude-bot', 63, 27, 43],
+  ['ChatGPT-bot', 61, 46, 19],
+  ['DeepSeek-bot', 60, 7, 18],
+  ['Copilot-bot', 50, 15, 57],
+  ['Perplexity-bot', 43, 54, 30],
+  ['Grok-bot', 41, 45, 40],
+  ['LeChat-bot', 39, 7, 35],
+  ['Qwen-bot', 37, 11, 18],
+  ['MetaAI-bot', 34, 38, 23],
 ].map(([name, h, m, s]) => ({ name, seconds: h * 3600 + m * 60 + s }));
 
 export function mountLeaderboard({ results, status, onTotals }) {

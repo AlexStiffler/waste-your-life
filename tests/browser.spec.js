@@ -113,8 +113,8 @@ test('a named certificate is saved, downloadable and ranked after reload', async
   await page.reload();
   const rows = page.locator('#ranking-results li');
   await expect(rows).toHaveCount(10);
-  await expect(rows.first()).toContainText('Gemini-bot99:59:59');
-  await expect(rows.last()).toContainText('MetaAI-bot24:00:01');
+  await expect(rows.first()).toContainText('Gemini-bot67:07:14');
+  await expect(rows.last()).toContainText('MetaAI-bot34:38:23');
   await expect(rows.filter({ hasText: name })).toHaveCount(0);
 });
 
