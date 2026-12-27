@@ -3,7 +3,7 @@ import assets from 'virtual:site-assets';
 
 const base = '/waste-your-life/';
 const filename = 'certificates.json';
-const pagesOrigin = 'https://alexstiffler.github.io';
+const allowedOrigins = new Set(['https://alexstiffler.github.io', 'https://akhilsharma.co']);
 const json = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 async function readBody(request) {
@@ -51,7 +51,7 @@ async function saveCertificate(request, bucket) {
 
 async function apiResponse(request, env, path) {
   const origin = request.headers.get('Origin');
-  const allowed = origin === pagesOrigin;
+  const allowed = allowedOrigins.has(origin);
   let response;
   try {
     if (request.method === 'OPTIONS' && allowed) {
@@ -70,7 +70,7 @@ async function apiResponse(request, env, path) {
     response = json(500, { error: 'The site could not complete this request.' });
   }
   response.headers.set('Vary', 'Origin');
-  if (allowed) response.headers.set('Access-Control-Allow-Origin', pagesOrigin);
+  if (allowed) response.headers.set('Access-Control-Allow-Origin', origin);
   return response;
 }
 
