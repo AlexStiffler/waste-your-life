@@ -267,3 +267,7 @@ dialog button:not(.primary-button, .icon-button, .text-button):hover { border-co
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { transition-duration: 0s !important; }
 }
+
+footer a.pizza-link,footer a.pizza-link:hover{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 15px;border-radius:4px;background:#80ffa7;color:#09120b;font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap;text-decoration:none;transition:filter .15s}
+footer a.pizza-link:hover{filter:brightness(1.1);text-decoration:underline;text-underline-offset:3px}
+footer a.pizza-link:focus-visible{outline:2px solid #80ffa7;outline-offset:3px}
