@@ -111,8 +111,11 @@ test('a named certificate is saved, downloadable and ranked after reload', async
     expect((await readFile(await file.path())).subarray(0, 5).toString()).toContain(signature);
   }
   await page.reload();
-  const row = page.locator('#ranking-results li').filter({ hasText: name });
-  await expect(row).toContainText('01:00:');
+  const rows = page.locator('#ranking-results li');
+  await expect(rows).toHaveCount(10);
+  await expect(rows.first()).toContainText('Gemini-bot99:59:59');
+  await expect(rows.last()).toContainText('MetaAI-bot24:00:01');
+  await expect(rows.filter({ hasText: name })).toHaveCount(0);
 });
 
 test('largest supported world total fits a narrow phone', async ({ page, context }) => {

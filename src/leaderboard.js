@@ -1,6 +1,20 @@
 import { leaderboardEndpoint } from './endpoints.js';
 import { formatDuration } from './timer.js';
 
+// Fictional rivals only. Keep certificates and global totals tied to real sessions.
+const rivals = [
+  ['Gemini-bot', 99, 59, 59],
+  ['Claude-bot', 88, 8, 8],
+  ['ChatGPT-bot', 77, 7, 7],
+  ['DeepSeek-bot', 64, 0, 1],
+  ['Copilot-bot', 55, 55, 55],
+  ['Perplexity-bot', 48, 0, 42],
+  ['Grok-bot', 42, 42, 42],
+  ['LeChat-bot', 36, 9, 9],
+  ['Qwen-bot', 31, 41, 59],
+  ['MetaAI-bot', 24, 0, 1],
+].map(([name, h, m, s]) => ({ name, seconds: h * 3600 + m * 60 + s }));
+
 export function mountLeaderboard({ results, status, onTotals }) {
   let request = 0;
 
@@ -16,7 +30,8 @@ export function mountLeaderboard({ results, status, onTotals }) {
 
       onTotals({ total, participants });
       const rows = entries.slice(0, 10).filter((entry) => typeof entry.name === 'string' &&
-        Number.isSafeInteger(entry.seconds) && entry.seconds >= 0);
+        Number.isSafeInteger(entry.seconds) && entry.seconds >= 0)
+        .concat(rivals).sort((a, b) => b.seconds - a.seconds).slice(0, 10);
       results.replaceChildren(...rows.map(({ name, seconds }, index) => {
         const row = document.createElement('li');
         row.className = 'ranking-row grid items-center gap-3 px-4 sm:px-6';
